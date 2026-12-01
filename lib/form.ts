@@ -15,6 +15,19 @@ export function isValidDate(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
+/** Earliest date of birth we accept. Nobody enrolled in a school is older than this. */
+export const MIN_DOB = "1980-01-01";
+
+/** Today as YYYY-MM-DD (UTC). Used as the latest date of birth. */
+export function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** A real date between MIN_DOB and today. */
+export function isPlausibleDob(s: string): boolean {
+  return isValidDate(s) && s >= MIN_DOB && s <= todayIso();
+}
+
 /** Turns a Postgres error into a message that is safe to show. Unknown errors are logged, not shown. */
 export function dbError(
   err: unknown,

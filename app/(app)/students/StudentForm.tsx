@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import ActionForm from "@/components/ActionForm";
-import type { FormState } from "@/lib/form";
+import { MIN_DOB, type FormState } from "@/lib/form";
 import { btnPrimary, btnSecondary, input, label } from "@/lib/ui";
 
 type Initial = {
@@ -20,12 +20,14 @@ export default function StudentForm({
   initial = {},
   submitLabel,
   showStatus,
+  maxDob,
 }: {
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
   classes: { id: string; name: string }[];
   initial?: Initial;
   submitLabel: string;
   showStatus?: boolean;
+  maxDob: string; // today, so future dates can't be picked
 }) {
   return (
     <ActionForm action={action} className="space-y-4">
@@ -51,7 +53,7 @@ export default function StudentForm({
         </label>
         <label className={label}>
           Date of birth
-          <input type="date" name="date_of_birth" defaultValue={initial.date_of_birth ?? ""} className={`${input} mt-1`} />
+          <input type="date" name="date_of_birth" min={MIN_DOB} max={maxDob} defaultValue={initial.date_of_birth ?? ""} className={`${input} mt-1`} />
         </label>
       </div>
 

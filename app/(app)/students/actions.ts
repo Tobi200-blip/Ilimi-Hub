@@ -5,7 +5,7 @@ import type { PoolClient } from "pg";
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { parseCsv } from "@/lib/csv";
-import { dbError, isValidDate, str, UUID_RE, type FormState } from "@/lib/form";
+import { dbError, isPlausibleDob, MIN_DOB, str, UUID_RE, type FormState } from "@/lib/form";
 
 const STATUSES = ["active", "graduated", "withdrawn", "suspended"];
 const MAX_IMPORT_ROWS = 1000;
@@ -28,8 +28,8 @@ function readStudent(fd: FormData): { fields?: Fields; error?: string } {
   if (!admission_no || admission_no.length > 40) return { error: "Enter an admission number (up to 40 characters)." };
   if (!full_name || full_name.length > 120) return { error: "Enter the student's full name." };
   if (gender && gender !== "male" && gender !== "female") return { error: "Choose male or female." };
-  if (dob && (!isValidDate(dob) || dob > new Date().toISOString().slice(0, 10))) {
-    return { error: "Date of birth is not valid." };
+  if (dob && !isPlausibleDob(dob)) {
+    return { error: `Date of birth must be a real date between ${MIN_DOB.slice(0, 4)} and today.` };
   }
   if (class_id && !UUID_RE.test(class_id)) return { error: "Choose a class from the list." };
 
@@ -136,7 +136,7 @@ function normaliseDate(raw: string): string | null {
   else if (dmy) [, d, m, y] = dmy;
   else return null;
   const s = `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
-  return isValidDate(s) && s <= new Date().toISOString().slice(0, 10) ? s : null;
+  return isPlausibleDob(s) ? s : null;
 }
 
 export async function importStudents(_: FormState, fd: FormData): Promise<FormState> {

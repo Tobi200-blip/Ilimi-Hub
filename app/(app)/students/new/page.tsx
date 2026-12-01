@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { card } from "@/lib/ui";
+import { todayIso } from "@/lib/form";
 import StudentForm from "../StudentForm";
 import { createStudent } from "../actions";
 
@@ -14,7 +15,7 @@ export default async function NewStudentPage() {
     <>
       <h1 className="text-xl font-semibold">Add student</h1>
       <div className={card}>
-        <StudentForm action={createStudent} classes={classes} submitLabel="Add student" />
+        <StudentForm action={createStudent} classes={classes} submitLabel="Add student" maxDob={todayIso()} />
       </div>
     </>
   );

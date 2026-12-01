@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
-import { UUID_RE } from "@/lib/form";
+import { todayIso, UUID_RE } from "@/lib/form";
 import { card } from "@/lib/ui";
 import StudentForm from "../../StudentForm";
 import { updateStudent } from "../../actions";
@@ -27,7 +27,7 @@ export default async function EditStudentPage({ params }: { params: Promise<{ id
     <>
       <h1 className="text-xl font-semibold">Edit student</h1>
       <div className={card}>
-        <StudentForm action={updateStudent} classes={classes} initial={student} submitLabel="Save changes" showStatus />
+        <StudentForm action={updateStudent} classes={classes} initial={student} submitLabel="Save changes" showStatus maxDob={todayIso()} />
       </div>
     </>
   );
