@@ -1,0 +1,153 @@
+import Link from "next/link";
+import { requireUser } from "@/lib/session";
+import { withTenant } from "@/lib/db";
+import { first, UUID_RE } from "@/lib/form";
+import { badge, btnPrimary, btnSecondary, btnSmall, card, input } from "@/lib/ui";
+
+const PAGE_SIZE = 25;
+
+type Row = {
+  id: string;
+  admission_no: string;
+  full_name: string;
+  status: string;
+  class_name: string | null;
+};
+
+export default async function StudentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const user = await requireUser("proprietor", "admin", "teacher");
+  const sp = await searchParams;
+  const q = first(sp.q).trim().slice(0, 80);
+  const classParam = first(sp.class);
+  const classId = UUID_RE.test(classParam) ? classParam : null;
+  const page = Math.max(1, Number.parseInt(first(sp.page), 10) || 1);
+  const canEdit = user.role === "proprietor" || user.role === "admin";
+
+  // Escape LIKE wildcards so a search for "50%" matches literally.
+  const pattern = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
+
+  const { rows, total, classes } = await withTenant(user.schoolId, async (c) => {
+    const where = `where ($1::text is null or s.full_name ilike $1 or s.admission_no ilike $1)
+                     and ($2::uuid is null or s.class_id = $2)`;
+    const list = await c.query<Row>(
+      `select s.id, s.admission_no, s.full_name, s.status, c.name as class_name
+       from students s left join classes c on c.id = s.class_id and c.school_id = s.school_id
+       ${where}
+       order by s.full_name, s.admission_no
+       limit ${PAGE_SIZE} offset $3`,
+      [pattern, classId, (page - 1) * PAGE_SIZE]
+    );
+    const count = await c.query<{ n: number }>(
+      `select count(*)::int as n from students s ${where}`,
+      [pattern, classId]
+    );
+    const cl = await c.query<{ id: string; name: string }>("select id, name from classes order by name");
+    return { rows: list.rows, total: count.rows[0].n, classes: cl.rows };
+  });
+
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const link = (p: number) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (classId) params.set("class", classId);
+    if (p > 1) params.set("page", String(p));
+    const s = params.toString();
+    return s ? `/students?${s}` : "/students";
+  };
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-semibold">Students</h1>
+          <p className="text-sm text-neutral-500">{total} found</p>
+        </div>
+        {canEdit && (
+          <div className="flex gap-2">
+            <Link href="/students/import" className={btnSecondary}>
+              Import CSV
+            </Link>
+            <Link href="/students/new" className={btnPrimary}>
+              Add student
+            </Link>
+          </div>
+        )}
+      </div>
+
+      <form method="get" className="flex flex-wrap gap-2">
+        <input name="q" defaultValue={q} placeholder="Search name or admission no." className={`${input} min-w-0 flex-1`} />
+        <select name="class" defaultValue={classId ?? ""} className={`${input} w-auto`}>
+          <option value="">All classes</option>
+          {classes.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <button className={btnSecondary}>Search</button>
+      </form>
+
+      {rows.length === 0 ? (
+        <div className={`${card} text-sm text-neutral-600`}>
+          {q || classId ? (
+            "No students match that search."
+          ) : canEdit ? (
+            <>
+              No students yet. <Link href="/students/new" className="underline">Add one</Link> or{" "}
+              <Link href="/students/import" className="underline">import a list</Link>.
+            </>
+          ) : (
+            "No students yet."
+          )}
+        </div>
+      ) : (
+        <ul className={`${card} divide-y divide-neutral-100 p-0`}>
+          {rows.map((s) => (
+            <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate font-medium">{s.full_name}</p>
+                <p className="truncate text-sm text-neutral-500">
+                  {s.admission_no} · {s.class_name ?? "No class"}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {s.status !== "active" && <span className={`${badge} capitalize`}>{s.status}</span>}
+                {canEdit && (
+                  <Link href={`/students/${s.id}/edit`} className={btnSmall}>
+                    Edit
+                  </Link>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {pages > 1 && (
+        <div className="flex items-center justify-between text-sm">
+          {page > 1 ? (
+            <Link href={link(page - 1)} className={btnSecondary}>
+              Previous
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="text-neutral-500">
+            Page {page} of {pages}
+          </span>
+          {page < pages ? (
+            <Link href={link(page + 1)} className={btnSecondary}>
+              Next
+            </Link>
+          ) : (
+            <span />
+          )}
+        </div>
+      )}
+    </>
+  );
+}

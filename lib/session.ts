@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -15,7 +16,7 @@ export type CurrentUser = {
 };
 
 /** Returns the logged-in user with school and role, or null. */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
 
@@ -42,7 +43,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     role: link.u_role as Role,
     fullName: info.fullName,
   };
-}
+});
 
 /** For pages and server actions: redirects to /login if not signed in, and to /dashboard if the role isn't allowed. */
 export async function requireUser(...roles: Role[]): Promise<CurrentUser> {
