@@ -6,9 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "create-school": "tsx --env-file=.env.local scripts/create-school.ts"
   },
   "dependencies": {
+    "better-auth": "^1.7.29",
     "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
@@ -23,6 +25,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
