@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "create-school": "tsx --env-file=.env.local scripts/create-school.ts"
+    "create-school": "tsx --env-file=.env.local scripts/create-school.ts",
+    "add-credit": "tsx --env-file=.env.local scripts/add-credit.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.29",

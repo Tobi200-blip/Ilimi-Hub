@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function NavLinks({ links }: { links: { href: string; label: string }[] }) {
+export default function NavLinks({ links }: { links: { href: string; label: string; badge?: number }[] }) {
   const pathname = usePathname();
   return (
     <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-2" aria-label="Main">
@@ -18,6 +18,11 @@ export default function NavLinks({ links }: { links: { href: string; label: stri
             }`}
           >
             {l.label}
+            {l.badge ? (
+              <span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                {l.badge > 99 ? "99+" : l.badge}
+              </span>
+            ) : null}
           </Link>
         );
       })}

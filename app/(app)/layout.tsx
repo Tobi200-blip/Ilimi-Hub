@@ -1,15 +1,19 @@
 import { Suspense } from "react";
 import { requireUser, type Role } from "@/lib/session";
+import { withTenant } from "@/lib/db";
 import NavLinks from "@/components/NavLinks";
 import SignOutButton from "@/components/SignOutButton";
 
-function linksFor(role: Role) {
-  const links = [{ href: "/dashboard", label: "Dashboard" }];
+function linksFor(role: Role, unread: number) {
+  const links: { href: string; label: string; badge?: number }[] = [{ href: "/dashboard", label: "Dashboard" }];
+  if (role === "parent") links.push({ href: "/notifications", label: "Alerts", badge: unread });
   if (role === "proprietor" || role === "admin" || role === "teacher") {
     links.push({ href: "/students", label: "Students" });
+    links.push({ href: "/attendance", label: "Attendance" });
   }
   if (role === "proprietor" || role === "admin") {
     links.push({ href: "/staff", label: "Staff" });
+    links.push({ href: "/billing", label: "Billing" });
     links.push({ href: "/setup", label: "Setup" });
   }
   return links;
@@ -26,6 +30,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  // Parents see a count of unread alerts on their nav.
+  const unread =
+    user.role === "parent"
+      ? await withTenant(user.schoolId, async (c) =>
+          (
+            await c.query<{ n: number }>(
+              "select count(*)::int as n from notifications where user_id = $1 and channel = 'in_app' and read_at is null",
+              [user.userId]
+            )
+          ).rows[0].n
+        )
+      : 0;
   return (
     <div className="min-h-screen bg-neutral-50">
       <header className="border-b border-neutral-200 bg-white">
@@ -39,7 +55,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             </div>
             <SignOutButton />
           </div>
-          <NavLinks links={linksFor(user.role)} />
+          <NavLinks links={linksFor(user.role, unread)} />
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">{children}</main>
