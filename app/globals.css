@@ -1,26 +1,34 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-brand-50: #ecf8f2;
+  --color-brand-100: #d3f0e1;
+  --color-brand-600: #12805a;
+  --color-brand-700: #0f6b4a;
+  --color-brand-800: #0b5539;
+  --color-accent: #f5b83d;
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The app is designed light-only for now; stops phones in dark mode rendering light cards on a dark page. */
+:root {
+  color-scheme: light;
+  --background: #f7f8f7;
+  --foreground: #171717;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Keep content clear of the iPhone home bar when installed. */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
 }

@@ -1,20 +1,23 @@
 import { Suspense } from "react";
 import { requireUser, type Role } from "@/lib/session";
 import { withTenant } from "@/lib/db";
-import NavLinks from "@/components/NavLinks";
+import NavLinks, { type NavIcon } from "@/components/NavLinks";
+import Logo from "@/components/Logo";
 import SignOutButton from "@/components/SignOutButton";
 
 function linksFor(role: Role, unread: number) {
-  const links: { href: string; label: string; badge?: number }[] = [{ href: "/dashboard", label: "Dashboard" }];
-  if (role === "parent") links.push({ href: "/notifications", label: "Alerts", badge: unread });
+  const links: { href: string; label: string; icon: NavIcon; badge?: number }[] = [
+    { href: "/dashboard", label: "Dashboard", icon: "home" },
+  ];
+  if (role === "parent") links.push({ href: "/notifications", label: "Alerts", icon: "bell", badge: unread });
   if (role === "proprietor" || role === "admin" || role === "teacher") {
-    links.push({ href: "/students", label: "Students" });
-    links.push({ href: "/attendance", label: "Attendance" });
+    links.push({ href: "/students", label: "Students", icon: "students" });
+    links.push({ href: "/attendance", label: "Attendance", icon: "attendance" });
   }
   if (role === "proprietor" || role === "admin") {
-    links.push({ href: "/staff", label: "Staff" });
-    links.push({ href: "/billing", label: "Billing" });
-    links.push({ href: "/setup", label: "Setup" });
+    links.push({ href: "/staff", label: "Staff", icon: "staff" });
+    links.push({ href: "/billing", label: "Billing", icon: "billing" });
+    links.push({ href: "/setup", label: "Setup", icon: "setup" });
   }
   return links;
 }
@@ -43,22 +46,23 @@ async function Shell({ children }: { children: React.ReactNode }) {
         )
       : 0;
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto max-w-3xl px-4 pt-3">
-          <div className="mb-2 flex items-center justify-between gap-3">
+    <div className="min-h-screen md:flex">
+      <aside className="border-b border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 md:mx-0 md:max-w-none md:flex-col md:items-start md:gap-4 md:p-5">
+          <div className="flex min-w-0 flex-1 items-center gap-3 md:w-full md:flex-none">
+            <Logo size={36} />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{user.schoolName}</p>
               <p className="truncate text-xs capitalize text-neutral-500">
                 {user.fullName} · {user.role}
               </p>
             </div>
-            <SignOutButton />
           </div>
-          <NavLinks links={linksFor(user.role, unread)} />
+          <SignOutButton />
         </div>
-      </header>
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">{children}</main>
+        <NavLinks links={linksFor(user.role, unread)} />
+      </aside>
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 pb-28 pt-6 md:pb-10">{children}</main>
     </div>
   );
 }

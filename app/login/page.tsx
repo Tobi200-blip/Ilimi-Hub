@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import Logo from "@/components/Logo";
+import { btnPrimary, card, input, label } from "@/lib/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,47 +27,56 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Ilimi Hub</h1>
-          <p className="text-sm text-neutral-500">Sign in to your school account</p>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-brand-50 to-white px-4 py-10">
+      <div className="w-full max-w-sm space-y-6">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Logo size={64} />
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Ilimi Hub</h1>
+            <p className="text-sm text-neutral-600">Sign in to your school account</p>
+          </div>
         </div>
 
-        <label className="block text-sm font-medium">
-          Email
-          <input
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2"
-          />
-        </label>
+        <form onSubmit={onSubmit} className={`${card} space-y-4`}>
+          <label className={label}>
+            Email
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={`${input} mt-1`}
+            />
+          </label>
 
-        <label className="block text-sm font-medium">
-          Password
-          <input
-            type="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2"
-          />
-        </label>
+          <label className={label}>
+            Password
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`${input} mt-1`}
+            />
+          </label>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && (
+            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+              {error}
+            </p>
+          )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-lg bg-black px-4 py-2 font-medium text-white disabled:opacity-60"
-        >
-          {loading ? "Signing in..." : "Sign in"}
-        </button>
-      </form>
+          <button type="submit" disabled={loading} className={`${btnPrimary} w-full py-2.5`}>
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
+        </form>
+
+        <p className="text-center text-xs text-neutral-500">
+          No account? Ask your school office to create one for you.
+        </p>
+      </div>
     </main>
   );
 }

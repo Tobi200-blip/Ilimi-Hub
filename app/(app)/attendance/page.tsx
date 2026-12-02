@@ -97,7 +97,7 @@ export default async function AttendancePage({
               href={`/attendance?class=${c.id}${date !== today ? `&date=${date}` : ""}`}
               aria-current={c.id === selected.id ? "page" : undefined}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${
-                c.id === selected.id ? "bg-black text-white" : "border border-neutral-300 bg-white hover:bg-neutral-100"
+                c.id === selected.id ? "bg-brand-700 text-white" : "border border-neutral-300 bg-white hover:bg-neutral-100"
               }`}
             >
               {c.name}

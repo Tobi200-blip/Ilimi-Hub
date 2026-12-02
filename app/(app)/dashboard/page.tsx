@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
+import InstallPrompt from "@/components/InstallPrompt";
 import { withTenant } from "@/lib/db";
 import { addDays, lagosToday, naira, weekday } from "@/lib/dates";
 import { badge, btnSecondary, card } from "@/lib/ui";
@@ -93,6 +94,8 @@ export default async function DashboardPage() {
         </p>
       </div>
 
+      <InstallPrompt />
+
       {sessionsMissing && (
         <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
           Finish setting up your school: add a session and term, then your classes.{" "}
@@ -133,7 +136,7 @@ export default async function DashboardPage() {
                 {unmarked.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3">
                     <span className="min-w-0 truncate">
-                      {c.name} <span className="text-sm text-neutral-500">({c.total} students)</span>
+                      {c.name} <span className="text-sm text-neutral-500">({c.total} {c.total === 1 ? "student" : "students"})</span>
                     </span>
                     <Link href={`/attendance?class=${c.id}`} className={btnSecondary}>
                       Take register
@@ -164,7 +167,7 @@ export default async function DashboardPage() {
                 <li key={c.id} className="flex items-center justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{c.name}</span>
-                    <span className="text-sm text-neutral-500">{c.total} students</span>
+                    <span className="text-sm text-neutral-500">{c.total} {c.total === 1 ? "student" : "students"}</span>
                   </span>
                   {c.marked > 0 ? (
                     <span className={`${badge} bg-green-50 text-green-700`}>Register taken</span>

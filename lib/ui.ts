@@ -1,9 +1,9 @@
 // Shared Tailwind class strings so forms and buttons look the same everywhere.
 export const input =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base outline-none focus:border-black focus:ring-1 focus:ring-black";
+  "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600";
 export const label = "block text-sm font-medium text-neutral-700";
 export const btnPrimary =
-  "rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-60";
+  "rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60";
 export const btnSecondary =
   "rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-neutral-100 disabled:opacity-60";
 export const btnSmall =
