@@ -9,10 +9,14 @@ function linksFor(role: Role, unread: number) {
   const links: { href: string; label: string; icon: NavIcon; badge?: number }[] = [
     { href: "/dashboard", label: "Dashboard", icon: "home" },
   ];
-  if (role === "parent") links.push({ href: "/notifications", label: "Alerts", icon: "bell", badge: unread });
+  if (role === "parent") {
+    links.push({ href: "/results", label: "Results", icon: "results" });
+    links.push({ href: "/notifications", label: "Alerts", icon: "bell", badge: unread });
+  }
   if (role === "proprietor" || role === "admin" || role === "teacher") {
     links.push({ href: "/students", label: "Students", icon: "students" });
     links.push({ href: "/attendance", label: "Attendance", icon: "attendance" });
+    links.push({ href: "/results", label: "Results", icon: "results" });
   }
   if (role === "proprietor" || role === "admin") {
     links.push({ href: "/staff", label: "Staff", icon: "staff" });
@@ -46,8 +50,8 @@ async function Shell({ children }: { children: React.ReactNode }) {
         )
       : 0;
   return (
-    <div className="min-h-screen md:flex">
-      <aside className="border-b border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
+    <div className="min-h-screen md:flex print:block">
+      <aside className="print:hidden border-b border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 md:mx-0 md:max-w-none md:flex-col md:items-start md:gap-4 md:p-5">
           <div className="flex min-w-0 flex-1 items-center gap-3 md:w-full md:flex-none">
             <Logo size={36} />
@@ -62,7 +66,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <NavLinks links={linksFor(user.role, unread)} />
       </aside>
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 pb-28 pt-6 md:pb-10">{children}</main>
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 pb-28 pt-6 md:pb-10 print:max-w-none print:p-0">{children}</main>
     </div>
   );
 }

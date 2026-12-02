@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export type NavIcon = "home" | "bell" | "students" | "attendance" | "staff" | "billing" | "setup";
+export type NavIcon = "home" | "bell" | "students" | "attendance" | "results" | "staff" | "billing" | "setup" | "results";
 type NavItem = { href: string; label: string; icon: NavIcon; badge?: number };
 
 const PATHS: Record<NavIcon, string> = {
@@ -12,6 +12,7 @@ const PATHS: Record<NavIcon, string> = {
   attendance: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9",
   staff: "M16 11a3 3 0 100-6M8 12a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M15 14a6 6 0 017 6",
   billing: "M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM3 10h18M7 15h3",
+  results: "M4 20V10M10 20V4M16 20v-8M22 20H2",
   setup: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4",
 };
 

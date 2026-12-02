@@ -56,6 +56,14 @@ export default async function SetupPage() {
         </p>
       </div>
 
+      <Link href="/setup/grading" className={`${card} flex items-center justify-between gap-3 hover:bg-neutral-50`}>
+        <span>
+          <span className="block font-semibold">Grading</span>
+          <span className="text-sm text-neutral-500">CA and exam columns, and the grade scale</span>
+        </span>
+        <span aria-hidden="true">→</span>
+      </Link>
+
       {/* SESSIONS AND TERMS */}
       <section className={`${card} space-y-4`}>
         <h2 className="font-semibold">1. Sessions and terms</h2>
