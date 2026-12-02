@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import ActionForm from "@/components/ActionForm";
@@ -165,10 +166,15 @@ export default async function SetupPage() {
                 <span>
                   {c.name} <span className="text-neutral-500">· {c.students} student(s)</span>
                 </span>
-                <ActionForm action={deleteClass} confirm={`Delete class ${c.name}?`}>
-                  <input type="hidden" name="id" value={c.id} />
-                  <button className={btnDanger}>Delete</button>
-                </ActionForm>
+                <div className="flex items-center gap-2">
+                  <Link href={`/setup/assignments?class=${c.id}`} className={btnSmall}>
+                    Teachers
+                  </Link>
+                  <ActionForm action={deleteClass} confirm={`Delete class ${c.name}?`}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <button className={btnDanger}>Delete</button>
+                  </ActionForm>
+                </div>
               </li>
             ))}
           </ul>

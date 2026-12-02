@@ -56,7 +56,7 @@ export default function ActionForm({
         </ul>
       )}
       {state.message && (
-        <p role="status" className="mt-2 text-sm text-green-700">
+        <p role="status" className="mt-2 whitespace-pre-line break-words rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
           {state.message}
         </p>
       )}

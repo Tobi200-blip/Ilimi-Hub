@@ -9,6 +9,7 @@ function linksFor(role: Role) {
     links.push({ href: "/students", label: "Students" });
   }
   if (role === "proprietor" || role === "admin") {
+    links.push({ href: "/staff", label: "Staff" });
     links.push({ href: "/setup", label: "Setup" });
   }
   return links;

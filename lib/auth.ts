@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { pool } from "@/lib/db";
 
@@ -10,6 +11,20 @@ export const auth = betterAuth({
     // No public sign-up: accounts are created by the school (create-school script, later an invite flow).
     disableSignUp: true,
     minPasswordLength: 8,
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        // Deactivated staff (or a login with no school record) can't start a session.
+        before: async (session) => {
+          const { rows } = await pool.query("select 1 from resolve_auth_user($1)", [session.userId]);
+          if (rows.length === 0) {
+            throw new APIError("FORBIDDEN", { message: "This account is not active. Please contact your school." });
+          }
+          return { data: session };
+        },
+      },
+    },
   },
   plugins: [nextCookies()], // keep last
 });

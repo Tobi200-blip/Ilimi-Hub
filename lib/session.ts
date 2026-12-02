@@ -13,6 +13,7 @@ export type CurrentUser = {
   schoolName: string;
   role: Role;
   fullName: string;
+  mustChangePassword: boolean;
 };
 
 /** Returns the logged-in user with school and role, or null. */
@@ -30,9 +31,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   // Now the tenant is known, so read the rest under RLS.
   const info = await withTenant(link.u_school_id, async (c) => {
-    const u = await c.query("select full_name from users where id = $1", [link.u_id]);
+    const u = await c.query("select full_name, must_change_password from users where id = $1", [link.u_id]);
     const s = await c.query("select name from schools where id = $1", [link.u_school_id]);
-    return { fullName: u.rows[0]?.full_name as string, schoolName: s.rows[0]?.name as string };
+    return {
+      fullName: u.rows[0]?.full_name as string,
+      mustChange: u.rows[0]?.must_change_password === true,
+      schoolName: s.rows[0]?.name as string,
+    };
   });
 
   return {
@@ -42,13 +47,18 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     schoolName: info.schoolName,
     role: link.u_role as Role,
     fullName: info.fullName,
+    mustChangePassword: info.mustChange,
   };
 });
 
-/** For pages and server actions: redirects to /login if not signed in, and to /dashboard if the role isn't allowed. */
+/**
+ * For pages and server actions: redirects to /login if not signed in, to /change-password while a temporary
+ * password is still in use, and to /dashboard if the role isn't allowed.
+ */
 export async function requireUser(...roles: Role[]): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.mustChangePassword) redirect("/change-password");
   if (roles.length && !roles.includes(user.role)) redirect("/dashboard");
   return user;
 }
@@ -57,6 +67,7 @@ export async function requireUser(...roles: Role[]): Promise<CurrentUser> {
 export async function requireApiUser(...roles: Role[]): Promise<CurrentUser | Response> {
   const user = await getCurrentUser();
   if (!user) return Response.json({ error: "Not signed in" }, { status: 401 });
+  if (user.mustChangePassword) return Response.json({ error: "Change your temporary password first" }, { status: 403 });
   if (roles.length && !roles.includes(user.role)) {
     return Response.json({ error: "Not allowed" }, { status: 403 });
   }
