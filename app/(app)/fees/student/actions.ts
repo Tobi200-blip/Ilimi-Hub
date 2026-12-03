@@ -8,6 +8,7 @@ import { audit } from "@/lib/audit";
 import { dbError, str, UUID_RE, type FormState } from "@/lib/form";
 import { MAX_MONEY, parseMoney } from "@/lib/fees";
 import { naira } from "@/lib/dates";
+import { notifyGuardians } from "@/lib/notify";
 import { initializeTransaction, paystackConfigured, toKobo } from "@/lib/paystack";
 
 type Bal = { balance: number };
@@ -60,18 +61,18 @@ export async function recordPayment(_: FormState, fd: FormData): Promise<FormSta
         after: { paymentId: id, amount, method, reference: ref || null, receipt },
       });
 
-      const sent = await c.query(
-        `insert into notifications (school_id, user_id, channel, title, message, kind, student_id, status, sent_at)
-         select $1, g.parent_id, 'in_app', 'Payment received for ' || s.full_name,
-                $2 || ' received for ' || s.full_name || ' (' || $3 || '). Receipt ' || $4 || '. Balance: ' || $5 || '.',
-                'payment_received', s.id, 'sent', now()
-         from students s
-         join student_guardians g on g.student_id = s.id and g.school_id = s.school_id
-         join users u on u.id = g.parent_id and u.school_id = g.school_id
-         where s.id = $6 and u.auth_user_id is not null and u.is_active`,
-        [user.schoolId, naira(amount), term.name, receipt, naira(left), studentId]
-      );
-      return { receipt, id, left, alerted: sent.rowCount ?? 0 };
+      const sent = await notifyGuardians(c, {
+        schoolId: user.schoolId,
+        items: [
+          {
+            studentId,
+            kind: "payment_received",
+            title: `Payment received for ${st.full_name}`,
+            message: `${naira(amount)} received for ${st.full_name} (${term.name}). Receipt ${receipt}. Balance: ${naira(left)}.`,
+          },
+        ],
+      });
+      return { receipt, id, left, alerted: sent.recipients };
     });
     if ("error" in res) return { error: res.error };
     revalidatePath("/fees", "layout");

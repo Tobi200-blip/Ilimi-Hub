@@ -216,8 +216,9 @@ export default async function ResultsPage({
 
 async function ParentResults({ userId, schoolId }: { userId: string; schoolId: string }) {
   const kids = await withTenant(schoolId, async (c) => {
-    const r = await c.query<{ id: string; full_name: string; class_name: string | null; term_id: string | null; term: string | null; session: string | null }>(
-      `select s.id, s.full_name, cl.name as class_name, t.id as term_id, t.name as term, a.name as session
+    const r = await c.query<{ id: string; full_name: string; class_name: string | null; term_id: string | null; term: string | null; session: string | null; held: boolean }>(
+      `select s.id, s.full_name, cl.name as class_name, t.id as term_id, t.name as term, a.name as session,
+              (exists (select 1 from fee_settings where hold_results_until_cleared) and coalesce((select b.balance from fee_balances b where b.student_id = s.id and b.term_id = t.id), 0) > 0.004) as held
        from student_guardians g
        join students s on s.id = g.student_id and s.school_id = g.school_id
        left join classes cl on cl.id = s.class_id and cl.school_id = s.school_id
@@ -228,10 +229,10 @@ async function ParentResults({ userId, schoolId }: { userId: string; schoolId: s
        order by s.full_name, a.name desc, t.name desc`,
       [userId]
     );
-    const by = new Map<string, { id: string; full_name: string; class_name: string | null; terms: { id: string; label: string }[] }>();
+    const by = new Map<string, { id: string; full_name: string; class_name: string | null; terms: { id: string; label: string; held: boolean }[] }>();
     for (const row of r.rows) {
       const k = by.get(row.id) ?? { id: row.id, full_name: row.full_name, class_name: row.class_name, terms: [] };
-      if (row.term_id) k.terms.push({ id: row.term_id, label: `${row.term}, ${row.session}` });
+      if (row.term_id) k.terms.push({ id: row.term_id, label: `${row.term}, ${row.session}`, held: row.held });
       by.set(row.id, k);
     }
     return [...by.values()];
@@ -257,7 +258,7 @@ async function ParentResults({ userId, schoolId }: { userId: string; schoolId: s
                   <li key={t.id} className="flex items-center justify-between gap-3">
                     <span className="text-sm">{t.label}</span>
                     <Link href={`/results/report/${k.id}?term=${t.id}`} className={btnSecondary}>
-                      View report card
+                      {t.held ? "On hold: fees owing" : "View report card"}
                     </Link>
                   </li>
                 ))}

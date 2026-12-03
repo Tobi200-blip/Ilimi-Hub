@@ -6,7 +6,7 @@ import { first, UUID_RE } from "@/lib/form";
 import ActionForm from "@/components/ActionForm";
 import PrintButton from "@/components/PrintButton";
 import { btnPrimary, card, input, label } from "@/lib/ui";
-import { loadReport, loadTerms, ordinal, round1 } from "@/lib/results";
+import { heldForFees, loadReport, loadTerms, ordinal, round1 } from "@/lib/results";
 import { saveRemarks } from "../../reports/actions";
 
 export default async function ReportCardPage({
@@ -44,10 +44,22 @@ export default async function ReportCardPage({
     const report = await loadReport(c, studentId, term.id);
     if (!report) return null;
     if (user.role === "parent" && !report.isPublished) return null;
-    return { report, isFormTeacher };
+    const held = user.role === "parent" && (await heldForFees(c, studentId, term.id));
+    return { report, isFormTeacher, held };
   });
   if (!out) notFound();
-  const { report: r, isFormTeacher } = out;
+  const { report: r, isFormTeacher, held } = out;
+  if (held) {
+    return (
+      <div className={`${card} space-y-3`}>
+        <h1 className="text-xl font-semibold">{r.student.full_name}&apos;s report card is on hold</h1>
+        <p className="text-sm text-neutral-600">The school releases report cards once the term&apos;s fees are cleared. You can pay online or see the school office.</p>
+        <Link href={`/fees/student/${studentId}?term=${r.term.id}`} className={btnPrimary}>
+          Go to fees
+        </Link>
+      </div>
+    );
+  }
   const canRemark = isAdmin || isFormTeacher;
   const cols = r.components;
 

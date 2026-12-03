@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { lagosToday } from "@/lib/dates";
 import { audit } from "@/lib/audit";
+import { notifyGuardians } from "@/lib/notify";
 import { dbError, str, UUID_RE, type FormState } from "@/lib/form";
 
 /**
@@ -53,26 +54,24 @@ export async function setPublished(_: FormState, fd: FormData): Promise<FormStat
          on conflict (student_id, term_id) do update set is_published = true`,
         [user.schoolId, termId, withScores]
       );
-      const sent = await c.query<{ user_id: string }>(
-        `insert into notifications (school_id, user_id, channel, title, message, kind, student_id, event_date, status, sent_at)
-         select $1, g.parent_id, 'in_app', s.full_name || '''s results are ready',
-                $2 || ' results for ' || s.full_name || ' are now available. Open Results to view the report card.',
-                'results_published', s.id, $3, 'sent', now()
-         from students s
-         join student_guardians g on g.student_id = s.id and g.school_id = s.school_id
-         join users u on u.id = g.parent_id and u.school_id = g.school_id
-         where s.id = any($4::uuid[]) and u.auth_user_id is not null and u.is_active
-         on conflict do nothing
-         returning user_id`,
-        [user.schoolId, term.name, lagosToday(), withScores]
-      );
+      const names = (await c.query<{ id: string; full_name: string }>("select id, full_name from students where id = any($1::uuid[])", [withScores])).rows;
+      const sent = await notifyGuardians(c, {
+        schoolId: user.schoolId,
+        eventDate: lagosToday(),
+        items: names.map((s) => ({
+          studentId: s.id,
+          kind: "results_published",
+          title: `${s.full_name}'s results are ready`,
+          message: `${term.name} results for ${s.full_name} are now available. Open Results to view the report card.`,
+        })),
+      });
       await audit(c, user, {
         action: "results.publish",
         entity: "class",
         entityId: classId,
         summary: `Published ${withScores.length} report card${withScores.length === 1 ? "" : "s"} for ${cls.name} (${term.name})`,
       });
-      return { count: withScores.length, alerted: new Set(sent.rows.map((r) => r.user_id)).size, publish };
+      return { count: withScores.length, alerted: sent.recipients, publish };
     });
     if ("error" in result) return { error: result.error };
     revalidatePath("/results", "layout");

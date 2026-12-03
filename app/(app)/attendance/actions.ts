@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { addDays, lagosToday, prettyDate } from "@/lib/dates";
 import { audit } from "@/lib/audit";
+import { notifyGuardians } from "@/lib/notify";
 import { dbError, isValidDate, str, UUID_RE, type FormState } from "@/lib/form";
 
 const STATUSES = ["present", "absent", "late"] as const;
@@ -102,18 +103,12 @@ export async function saveAttendance(_: FormState, fd: FormData): Promise<FormSt
       let noLogin = 0;
       let noGuardian = 0;
       if (alertIds.length > 0) {
-        const sent = await c.query(
-          `insert into notifications (school_id, user_id, channel, title, message, kind, student_id, event_date, status, sent_at)
-           select $1, g.parent_id, 'in_app', x.title, x.msg, x.kind, x.student_id, $2, 'sent', now()
-           from unnest($3::uuid[], $4::text[], $5::text[], $6::text[]) as x(student_id, title, msg, kind)
-           join student_guardians g on g.student_id = x.student_id
-           join users u on u.id = g.parent_id and u.school_id = g.school_id
-           where u.auth_user_id is not null and u.is_active
-           on conflict do nothing
-           returning user_id`,
-          [user.schoolId, date, alertIds, titles, messages, kinds]
-        );
-        alerted = new Set(sent.rows.map((r) => r.user_id)).size;
+        const sent = await notifyGuardians(c, {
+          schoolId: user.schoolId,
+          eventDate: date,
+          items: alertIds.map((studentId, i) => ({ studentId, title: titles[i], message: messages[i], kind: kinds[i] })),
+        });
+        alerted = sent.recipients;
 
         const gaps = await c.query<{ no_login: number; no_guardian: number }>(
           `select

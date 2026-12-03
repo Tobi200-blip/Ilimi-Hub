@@ -5,6 +5,7 @@ import { first, UUID_RE } from "@/lib/form";
 import { badge, btnPrimary, btnSecondary, card, input } from "@/lib/ui";
 import { naira } from "@/lib/dates";
 import { loadTerms } from "@/lib/results";
+import { METHOD_LABEL } from "@/lib/fees";
 
 type Total = { expected: number; received: number; outstanding: number };
 type ClassRow = Total & { id: string; name: string; students: number };
@@ -74,7 +75,23 @@ export default async function FeesPage({
         [term.id]
       )
     ).rows;
-    return { terms, term, total, classes, people, recent };
+    const overdue = (
+      await c.query<{ students: number; amount: number; planned: number }>(
+        `select count(*) filter (where d.overdue > 0)::int as students,
+                coalesce(sum(d.overdue), 0)::float8 as amount,
+                count(*)::int as planned
+         from fee_due d join students s on s.id = d.student_id and s.school_id = d.school_id
+         where d.term_id = $1 and s.status = 'active'`,
+        [term.id]
+      )
+    ).rows[0];
+    const byMethod = (
+      await c.query<{ method: string; amount: number }>(
+        "select coalesce(method, 'other') as method, sum(amount)::float8 as amount from payments where term_id = $1 and status = 'success' group by 1 order by 2 desc",
+        [term.id]
+      )
+    ).rows;
+    return { terms, term, total, classes, people, recent, overdue, byMethod };
   });
 
   const { terms, term } = data;
@@ -92,7 +109,7 @@ export default async function FeesPage({
       </>
     );
   }
-  const { total, classes, people, recent } = data;
+  const { total, classes, people, recent, overdue, byMethod } = data;
   const rate = total.expected > 0 ? Math.round((total.received / total.expected) * 100) : 0;
 
   return (
@@ -143,6 +160,28 @@ export default async function FeesPage({
             <p className="text-xl font-semibold text-red-700">{naira(total.outstanding)}</p>
             <p className="text-sm text-neutral-500">Still owed</p>
           </div>
+          {overdue.planned > 0 && (
+            <div className={`${card} col-span-2`}>
+              <p className="text-xl font-semibold text-amber-700">{naira(overdue.amount)}</p>
+              <p className="text-sm text-neutral-500">
+                Overdue now, {overdue.students} student{overdue.students === 1 ? "" : "s"} behind the installment plan
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {byMethod.length > 0 && (
+        <section className={`${card} space-y-2`}>
+          <h2 className="font-semibold">How parents paid</h2>
+          <ul className="divide-y divide-neutral-100 text-sm">
+            {byMethod.map((m) => (
+              <li key={m.method} className="flex justify-between py-1.5">
+                <span>{METHOD_LABEL[m.method] ?? m.method}</span>
+                <span className="font-medium">{naira(m.amount)}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -6,7 +6,7 @@ import ActionForm from "@/components/ActionForm";
 import { btnDanger, btnPrimary, btnSecondary, card, input, label } from "@/lib/ui";
 import { naira } from "@/lib/dates";
 import { loadTerms } from "@/lib/results";
-import { addFeeItem, copyFees, deleteFeeItem } from "./actions";
+import { addFeeItem, copyFees, deleteFeeItem, saveFeeSettings, saveInstallments } from "./actions";
 
 type Item = { id: string; name: string; amount: string; class_id: string | null; class_name: string | null };
 
@@ -32,9 +32,17 @@ export default async function FeeSetupPage({
           )
         ).rows
       : [];
-    return { terms, term, classes, items };
+    const plan = term
+      ? (await c.query<{ label: string; percent: string; due: string }>("select label, percent::text, due_on::text as due from fee_installments where term_id = $1 order by seq", [term.id])).rows
+      : [];
+    const settings = (await c.query<{ reminders_enabled: boolean; reminder_gap_days: number; hold_results_until_cleared: boolean }>("select reminders_enabled, reminder_gap_days, hold_results_until_cleared from fee_settings")).rows[0] ?? {
+      reminders_enabled: true,
+      reminder_gap_days: 7,
+      hold_results_until_cleared: false,
+    };
+    return { terms, term, classes, items, plan, settings };
   });
-  const { terms, term, classes, items } = data;
+  const { terms, term, classes, items, plan, settings } = data;
 
   // What one student in each class will be charged: everyone's fees plus their class's fees.
   const common = items.filter((i) => !i.class_id).reduce((a, i) => a + Number(i.amount), 0);
@@ -138,6 +146,48 @@ export default async function FeeSetupPage({
               </ul>
             </section>
           )}
+
+          <section className={`${card} space-y-3`}>
+            <div>
+              <h2 className="font-semibold">Installments</h2>
+              <p className="text-sm text-neutral-500">
+                Split the term&apos;s fees into parts, for example 40% at resumption, 30% at midterm, 30% later. The percentages must add up to 100. A student who has paid less than the parts already due is
+                &quot;overdue&quot; and their parents get reminders. Leave every row empty for no plan.
+              </p>
+            </div>
+            <ActionForm action={saveInstallments} className="space-y-3" key={plan.map((p) => p.label + p.percent + p.due).join("|")}>
+              <input type="hidden" name="term_id" value={term.id} />
+              <div className="space-y-2">
+                {Array.from({ length: Math.max(3, Math.min(6, plan.length + 1)) }, (_, i) => i + 1).map((n) => (
+                  <div key={n} className="grid grid-cols-[1fr_5rem_9rem] gap-2">
+                    <input name={`label_${n}`} aria-label={`Part ${n} name`} placeholder={["Resumption", "Midterm", "Final part"][n - 1] ?? "Name"} defaultValue={plan[n - 1]?.label ?? ""} className={input} />
+                    <input name={`percent_${n}`} aria-label={`Part ${n} percent`} inputMode="decimal" placeholder="%" defaultValue={plan[n - 1] ? String(Number(plan[n - 1].percent)) : ""} className={input} />
+                    <input name={`due_${n}`} aria-label={`Part ${n} due date`} type="date" defaultValue={plan[n - 1]?.due ?? ""} className={input} />
+                  </div>
+                ))}
+              </div>
+              <button className={btnPrimary}>Save installments</button>
+            </ActionForm>
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <h2 className="font-semibold">Fee rules</h2>
+            <ActionForm action={saveFeeSettings} className="space-y-3" key={`${settings.reminders_enabled}${settings.reminder_gap_days}${settings.hold_results_until_cleared}`}>
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="reminders_enabled" defaultChecked={settings.reminders_enabled} className="mt-1" />
+                <span>Send fee reminders to parents of students who are overdue. Reminders go out each morning.</span>
+              </label>
+              <label className={label}>
+                Days between reminders for the same student
+                <input name="gap_days" inputMode="numeric" defaultValue={settings.reminder_gap_days} className={`${input} mt-1 max-w-24`} />
+              </label>
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="hold_results" defaultChecked={settings.hold_results_until_cleared} className="mt-1" />
+                <span>Hold report cards from parents until the term&apos;s fees are cleared. Off unless you choose it.</span>
+              </label>
+              <button className={btnPrimary}>Save rules</button>
+            </ActionForm>
+          </section>
 
           {terms.length > 1 && (
             <section className={`${card} space-y-3`}>

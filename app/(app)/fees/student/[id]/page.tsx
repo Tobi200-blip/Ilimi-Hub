@@ -75,13 +75,21 @@ export default async function StudentFeesPage({
         [id, term.id]
       )
     ).rows;
+    const plan = (
+      await c.query<{ label: string; percent: string; due: string; due_pretty: string; passed: boolean }>(
+        `select label, percent::text, due_on::text as due, to_char(due_on, 'DD Mon YYYY') as due_pretty,
+                due_on <= (now() at time zone 'Africa/Lagos')::date as passed
+         from fee_installments where term_id = $1 order by seq`,
+        [term.id]
+      )
+    ).rows;
     const earlier = (
       await c.query<{ owed: number }>(
         "select coalesce(sum(balance) filter (where balance > 0), 0)::float8 as owed from fee_balances where student_id = $1 and term_id <> $2",
         [id, term.id]
       )
     ).rows[0].owed;
-    return { student, terms, term, bal, items, adjustments, payments, earlier };
+    return { student, terms, term, bal, items, adjustments, payments, earlier, plan };
   });
   if (!data) notFound();
   const { student, terms, term } = data;
@@ -94,7 +102,15 @@ export default async function StudentFeesPage({
       </>
     );
   }
-  const { bal, items, adjustments, payments, earlier } = data;
+  const { bal, items, adjustments, payments, earlier, plan } = data;
+  // Each part is "paid" once the money paid so far reaches the total due up to and including that part.
+  const net = money(bal.charged + bal.surcharges - bal.discounts);
+  const schedule = plan.map((p, i) => {
+    const cum = plan.slice(0, i + 1).reduce((a, x) => a + Number(x.percent), 0);
+    const upTo = Math.round(((net * Math.min(cum, 100)) / 100) * 100) / 100;
+    const status = bal.paid + 0.004 >= upTo ? "paid" : p.passed ? "overdue" : "upcoming";
+    return { ...p, upTo, status };
+  });
   const backHref = isAdmin ? "/fees" : "/fees";
 
   return (
@@ -182,6 +198,29 @@ export default async function StudentFeesPage({
           </ul>
         )}
       </section>
+
+      {schedule.length > 0 && net > 0 && (
+        <section className={`${card} space-y-2`}>
+          <h2 className="font-semibold">Payment plan</h2>
+          <ul className="divide-y divide-neutral-100 text-sm">
+            {schedule.map((p) => (
+              <li key={p.label + p.due} className="flex items-center justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="block font-medium">
+                    {p.label} · {Number(p.percent)}%
+                  </span>
+                  <span className="text-xs text-neutral-500">
+                    Due {p.due_pretty} · paid {naira(Math.min(bal.paid, p.upTo))} of {naira(p.upTo)} by then
+                  </span>
+                </span>
+                <span className={`${badge} shrink-0 ${p.status === "paid" ? "bg-green-50 text-green-700" : p.status === "overdue" ? "bg-red-50 text-red-700" : ""}`}>
+                  {p.status === "paid" ? "Paid" : p.status === "overdue" ? "Overdue" : "Upcoming"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className={`${card} space-y-2`}>
         <h2 className="font-semibold">Payments</h2>

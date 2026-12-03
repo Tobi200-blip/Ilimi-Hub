@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { pool, withTenant } from "@/lib/db";
 import { naira } from "@/lib/dates";
+import { notifyGuardians } from "@/lib/notify";
 
 const BASE = process.env.PAYSTACK_BASE_URL || "https://api.paystack.co";
 
@@ -73,17 +74,17 @@ export async function finalizeOnline(reference: string, amountKobo: number, curr
        values ($1, null, 'Paystack', 'fees.online_payment', 'student', $2, $3, $4)`,
       [r.p_school_id, r.p_student_id, `Online payment of ${naira(amount)} for ${st?.full_name ?? "a student"} (${term?.name ?? "term"}), receipt ${r.p_receipt}`, JSON.stringify({ paymentId: r.p_payment_id, amount, reference, receipt: r.p_receipt })]
     );
-    await c.query(
-      `insert into notifications (school_id, user_id, channel, title, message, kind, student_id, status, sent_at)
-       select $1, g.parent_id, 'in_app', 'Payment received for ' || s.full_name,
-              $2 || ' received online for ' || s.full_name || ' (' || $3 || '). Receipt ' || $4 || '. Balance: ' || $5 || '.',
-              'payment_received', s.id, 'sent', now()
-       from students s
-       join student_guardians g on g.student_id = s.id and g.school_id = s.school_id
-       join users u on u.id = g.parent_id and u.school_id = g.school_id
-       where s.id = $6 and u.auth_user_id is not null and u.is_active`,
-      [r.p_school_id, naira(amount), term?.name ?? "", r.p_receipt, naira(Math.max(bal?.balance ?? 0, 0)), r.p_student_id]
-    );
+    await notifyGuardians(c, {
+      schoolId: r.p_school_id,
+      items: [
+        {
+          studentId: r.p_student_id,
+          kind: "payment_received",
+          title: `Payment received for ${st?.full_name ?? "your child"}`,
+          message: `${naira(amount)} received online for ${st?.full_name ?? "your child"} (${term?.name ?? ""}). Receipt ${r.p_receipt}. Balance: ${naira(Math.max(bal?.balance ?? 0, 0))}.`,
+        },
+      ],
+    });
   });
   return { result: "confirmed" as const, receipt: r.p_receipt, paymentId: r.p_payment_id };
 }

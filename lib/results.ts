@@ -182,3 +182,16 @@ export function ordinal(n: number): string {
   if (v >= 11 && v <= 13) return `${n}th`;
   return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 }
+
+/**
+ * True when the school chose to hold report cards until fees are cleared, and this student still owes for the term.
+ * Only parents are held back; staff always see results. Run inside withTenant().
+ */
+export async function heldForFees(c: import("pg").PoolClient, studentId: string, termId: string): Promise<boolean> {
+  const r = await c.query<{ held: boolean }>(
+    `select exists (select 1 from fee_settings where hold_results_until_cleared)
+        and coalesce((select balance from fee_balances where student_id = $1 and term_id = $2), 0) > 0.004 as held`,
+    [studentId, termId]
+  );
+  return r.rows[0]?.held === true;
+}
