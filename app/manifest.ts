@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { BRAND_NAME } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ilimi Hub",
-    short_name: "Ilimi Hub",
+    name: BRAND_NAME,
+    short_name: BRAND_NAME,
     description: "Attendance, results and fees for your school, in one place.",
     start_url: "/dashboard",
     scope: "/",

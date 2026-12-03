@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import Logo from "@/components/Logo";
 import { btnPrimary, card, input, label } from "@/lib/ui";
+import { BRAND_NAME } from "@/lib/brand";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function LoginPage() {
         <div className="flex flex-col items-center gap-3 text-center">
           <Logo size={64} />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Ilimi Hub</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{BRAND_NAME}</h1>
             <p className="text-sm text-neutral-600">Sign in to your school account</p>
           </div>
         </div>

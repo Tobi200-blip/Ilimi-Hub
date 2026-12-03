@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { naira, prettyTime } from "@/lib/dates";
 import { badge, card } from "@/lib/ui";
+import { BRAND_NAME } from "@/lib/brand";
 
 type Row = { id: string; kind: string; amount: string; channel: string | null; note: string | null; created_at: Date };
 
@@ -30,7 +31,7 @@ export default async function BillingPage() {
         <p className="text-3xl font-semibold">{naira(balance)}</p>
         <p className="mt-3 text-sm text-neutral-600">
           Parents with an app login get alerts in the app for free. SMS and WhatsApp alerts are coming soon, and each
-          one will be charged to this balance. Top-ups are added by the Ilimi Hub team for now; paying online is coming.
+          one will be charged to this balance. Top-ups are added by the {BRAND_NAME} team for now; paying online is coming.
         </p>
       </section>
 

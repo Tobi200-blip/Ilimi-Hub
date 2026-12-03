@@ -47,7 +47,7 @@ async function main() {
       [id, amount, note, reference]
     );
     await pool.query(
-      "insert into audit_log (school_id, actor_id, actor_name, action, entity, summary, after) values ($1, null, 'Ilimi Hub (top-up script)', 'wallet.topup', 'school', $2, $3)",
+      "insert into audit_log (school_id, actor_id, actor_name, action, entity, summary, after) values ($1, null, 'OmoweX (top-up script)', 'wallet.topup', 'school', $2, $3)",
       [id, `Added ₦${amount.toLocaleString("en-NG")} message credit (${note})`, JSON.stringify({ amount, note, reference })]
     );
     const bal = await pool.query("select coalesce(sum(amount), 0) as b from message_ledger where school_id = $1", [id]);

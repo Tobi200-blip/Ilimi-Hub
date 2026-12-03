@@ -1,4 +1,5 @@
 import Logo from "@/components/Logo";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata = { title: "Offline" };
 
@@ -8,7 +9,7 @@ export default function OfflinePage() {
       <Logo size={56} />
       <h1 className="text-xl font-semibold">You&apos;re offline</h1>
       <p className="text-sm text-neutral-600">
-        Ilimi Hub needs an internet connection to show your school&apos;s latest information. Check your data or Wi-Fi
+        {BRAND_NAME} needs an internet connection to show your school&apos;s latest information. Check your data or Wi-Fi
         and try again.
       </p>
     </main>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import ServiceWorker from "@/components/ServiceWorker";
 import "./globals.css";
+import { BRAND_NAME } from "@/lib/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,10 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Ilimi Hub", template: "%s · Ilimi Hub" },
+  title: { default: BRAND_NAME, template: `%s · ${BRAND_NAME}` },
   description: "School management for private schools in Nigeria",
-  applicationName: "Ilimi Hub",
-  appleWebApp: { capable: true, title: "Ilimi Hub", statusBarStyle: "default" },
+  applicationName: BRAND_NAME,
+  appleWebApp: { capable: true, title: BRAND_NAME, statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 

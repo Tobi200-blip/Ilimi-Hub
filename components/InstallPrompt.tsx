@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { btnPrimary } from "@/lib/ui";
+import { BRAND_NAME } from "@/lib/brand";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -11,7 +12,7 @@ const noopSubscribe = () => () => {};
 function deviceMode(): "hidden" | "ios" | "other" {
   let dismissed = false;
   try {
-    dismissed = localStorage.getItem("ilimi-install-dismissed") === "1";
+    dismissed = localStorage.getItem("omowex-install-dismissed") === "1";
   } catch {}
   const standalone =
     window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
@@ -35,7 +36,7 @@ export default function InstallPrompt() {
 
   function dismiss() {
     try {
-      localStorage.setItem("ilimi-install-dismissed", "1");
+      localStorage.setItem("omowex-install-dismissed", "1");
     } catch {}
     setClosed(true);
   }
@@ -46,7 +47,7 @@ export default function InstallPrompt() {
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-50 p-3 text-sm text-brand-800">
       <p className="min-w-0">
-        {evt ? "Install Ilimi Hub on your phone for quick access." : "To install: tap Share, then “Add to Home Screen”."}
+        {evt ? `Install ${BRAND_NAME} on your phone for quick access.` : "To install: tap Share, then “Add to Home Screen”."}
       </p>
       <div className="flex shrink-0 gap-2">
         {evt && (

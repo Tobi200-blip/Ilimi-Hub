@@ -1,7 +1,7 @@
-// Ilimi Hub service worker.
+// App service worker.
 // Deliberately tiny: it makes the app installable and shows a friendly page when the phone is offline.
 // It never caches signed-in pages or API responses, so nobody can ever see another person's data from a cache.
-const CACHE = "ilimi-shell-v1";
+const CACHE = "omowex-shell-v1";
 const OFFLINE_URL = "/offline";
 
 self.addEventListener("install", (event) => {

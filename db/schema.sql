@@ -1,5 +1,5 @@
 -- =====================================================================
--- Ilimi Hub: multi-tenant school SaaS schema (PostgreSQL / Neon)
+-- OmoweX: multi-tenant school SaaS schema (PostgreSQL / Neon)
 -- Run as the owner role (the default neon role) in Neon's SQL Editor.
 -- Fresh database only. Better Auth creates its own tables later
 -- ("user", "session", "account", "verification"), so don't name anything
