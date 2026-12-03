@@ -1,11 +1,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { dbError, str, UUID_RE, type FormState } from "@/lib/form";
 import { MAX_MONEY, parseMoney } from "@/lib/fees";
 import { naira } from "@/lib/dates";
+import { initializeTransaction, paystackConfigured, toKobo } from "@/lib/paystack";
 
 type Bal = { balance: number };
 
@@ -193,4 +196,75 @@ export async function reversePayment(_: FormState, fd: FormData): Promise<FormSt
   } catch (e) {
     return { error: dbError(e) };
   }
+}
+
+const MIN_ONLINE = 100;
+
+/**
+ * A parent pays (part of) a term's balance online. We check the amount against what is owed, ask Paystack for a
+ * checkout page, record a 'pending' payment, and send the parent there. The payment only counts once Paystack
+ * confirms it (see lib/paystack.ts finalizeOnline).
+ */
+export async function startOnlinePayment(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser("parent");
+  if (!paystackConfigured()) return { error: "Online payment isn't switched on yet. Please pay at the school office." };
+  const studentId = str(fd, "student_id");
+  const termId = str(fd, "term_id");
+  const amount = parseMoney(str(fd, "amount"));
+  if (!UUID_RE.test(studentId) || !UUID_RE.test(termId)) return { error: "Student or term not found." };
+  if (!(amount >= MIN_ONLINE && amount <= MAX_MONEY)) return { error: `Enter the amount in naira, at least ${naira(MIN_ONLINE)}.` };
+
+  const check = (c: import("pg").PoolClient) =>
+    c.query<{ balance: number; full_name: string; term: string; email: string | null }>(
+      `select b.balance::float8 as balance, s.full_name, t.name as term,
+              (select email from "user" where id = $3) as email
+       from fee_balances b
+       join students s on s.id = b.student_id and s.school_id = b.school_id
+       join terms t on t.id = b.term_id and t.school_id = b.school_id
+       where b.student_id = $1 and b.term_id = $2
+         and exists (select 1 from student_guardians g where g.student_id = b.student_id and g.parent_id = $4)`,
+      [studentId, termId, user.authUserId, user.userId]
+    );
+  const verdict = (row: { balance: number } | undefined) =>
+    !row ? "Student or term not found." : row.balance <= 0 ? "There is nothing left to pay this term." : amount > row.balance + 0.004 ? `That is more than the ${naira(row.balance)} still owed.` : null;
+
+  const first = await withTenant(user.schoolId, async (c) => (await check(c)).rows[0]);
+  const bad = verdict(first);
+  if (bad) return { error: bad };
+  if (!first.email) return { error: "Your account has no email address, so we can't open the payment page. Please tell the school." };
+
+  const reference = "ILM-" + randomUUID().replace(/-/g, "").slice(0, 20).toUpperCase();
+  let url: string;
+  try {
+    const base = process.env.BETTER_AUTH_URL || "http://localhost:3000";
+    const init = await initializeTransaction({
+      email: first.email,
+      amountKobo: toKobo(amount),
+      reference,
+      callbackUrl: `${base.replace(/\/$/, "")}/fees/paid`,
+      metadata: { school_id: user.schoolId, student_id: studentId, term_id: termId, paid_by: user.userId },
+    });
+    url = init.url;
+  } catch (e) {
+    console.error(e);
+    return { error: "We couldn't reach the payment service. Nothing was charged. Please try again in a moment." };
+  }
+
+  try {
+    const err = await withTenant(user.schoolId, async (c) => {
+      await c.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [studentId]);
+      const again = verdict((await check(c)).rows[0]);
+      if (again) return again;
+      await c.query(
+        `insert into payments (school_id, student_id, term_id, amount, method, reference, status, recorded_by)
+         values ($1,$2,$3,$4,'paystack',$5,'pending',$6)`,
+        [user.schoolId, studentId, termId, amount, reference, user.userId]
+      );
+      return null;
+    });
+    if (err) return { error: err };
+  } catch (e) {
+    return { error: dbError(e) };
+  }
+  redirect(url);
 }

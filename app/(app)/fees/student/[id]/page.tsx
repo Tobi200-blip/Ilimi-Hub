@@ -5,6 +5,8 @@ import { withTenant } from "@/lib/db";
 import { first, UUID_RE } from "@/lib/form";
 import ActionForm from "@/components/ActionForm";
 import PaymentForm from "@/components/PaymentForm";
+import PayOnlineForm from "@/components/PayOnlineForm";
+import { paystackConfigured } from "@/lib/paystack";
 import { badge, btnDanger, btnPrimary, btnSecondary, card, input, label } from "@/lib/ui";
 import { naira } from "@/lib/dates";
 import { METHOD_LABEL, money } from "@/lib/fees";
@@ -136,7 +138,12 @@ export default async function StudentFeesPage({
           </div>
         </div>
         {earlier > 0 && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Also owing {naira(earlier)} from earlier terms.</p>}
-        {!isAdmin && bal.balance > 0 && <p className="text-sm text-neutral-600">To pay, please see the school office. Online payment is coming soon.</p>}
+        {!isAdmin && bal.balance > 0 &&
+          (paystackConfigured() ? (
+            <PayOnlineForm studentId={student.id} termId={term.id} balance={bal.balance} />
+          ) : (
+            <p className="text-sm text-neutral-600">To pay, please see the school office. Online payment is coming soon.</p>
+          ))}
       </section>
 
       <section className={`${card} space-y-2`}>
