@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { addDays, lagosToday, prettyDate } from "@/lib/dates";
+import { audit } from "@/lib/audit";
 import { dbError, isValidDate, str, UUID_RE, type FormState } from "@/lib/form";
 
 const STATUSES = ["present", "absent", "late"] as const;
@@ -66,6 +67,21 @@ export async function saveAttendance(_: FormState, fd: FormData): Promise<FormSt
            set status = excluded.status, marked_by = excluded.marked_by, marked_at = now()`,
         [user.schoolId, date, user.userId, ids, statuses]
       );
+
+      // Changing a mark that was already saved is a correction, and parents may already have been alerted: log it.
+      const edits = students.rows
+        .map((s, i) => ({ name: s.full_name, from: was.get(s.id), to: statuses[i] }))
+        .filter((x) => x.from && x.from !== x.to);
+      if (edits.length > 0) {
+        await audit(c, user, {
+          action: "attendance.change",
+          entity: "class",
+          entityId: classId,
+          summary: `Changed ${edits.length} attendance mark${edits.length === 1 ? "" : "s"} in ${klass.name} for ${date}`,
+          before: Object.fromEntries(edits.map((x) => [x.name, x.from])),
+          after: Object.fromEntries(edits.map((x) => [x.name, x.to])),
+        });
+      }
 
       // Alert only for children newly marked absent or late (not re-saves of the same mark).
       const alertIds: string[] = [];

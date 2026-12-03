@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { lagosToday } from "@/lib/dates";
+import { audit } from "@/lib/audit";
 import { dbError, str, UUID_RE, type FormState } from "@/lib/form";
 
 /**
@@ -20,8 +21,8 @@ export async function setPublished(_: FormState, fd: FormData): Promise<FormStat
   try {
     const result = await withTenant(user.schoolId, async (c) => {
       const term = (await c.query<{ name: string }>("select name from terms where id = $1", [termId])).rows[0];
-      const cls = await c.query("select 1 from classes where id = $1", [classId]);
-      if (!term || cls.rowCount === 0) return { error: "Class or term not found." };
+      const cls = (await c.query<{ name: string }>("select name from classes where id = $1", [classId])).rows[0];
+      if (!term || !cls) return { error: "Class or term not found." };
 
       const withScores = (
         await c.query<{ id: string }>(
@@ -37,6 +38,12 @@ export async function setPublished(_: FormState, fd: FormData): Promise<FormStat
           "update report_remarks set is_published = false where term_id = $1 and student_id = any($2::uuid[])",
           [termId, withScores]
         );
+        await audit(c, user, {
+          action: "results.hide",
+          entity: "class",
+          entityId: classId,
+          summary: `Hid ${withScores.length} report card${withScores.length === 1 ? "" : "s"} for ${cls.name} (${term.name})`,
+        });
         return { count: withScores.length, alerted: 0, publish };
       }
 
@@ -59,6 +66,12 @@ export async function setPublished(_: FormState, fd: FormData): Promise<FormStat
          returning user_id`,
         [user.schoolId, term.name, lagosToday(), withScores]
       );
+      await audit(c, user, {
+        action: "results.publish",
+        entity: "class",
+        entityId: classId,
+        summary: `Published ${withScores.length} report card${withScores.length === 1 ? "" : "s"} for ${cls.name} (${term.name})`,
+      });
       return { count: withScores.length, alerted: new Set(sent.rows.map((r) => r.user_id)).size, publish };
     });
     if ("error" in result) return { error: result.error };
@@ -98,6 +111,12 @@ export async function saveRemarks(_: FormState, fd: FormData): Promise<FormState
       const isFormTeacher = st.rows[0].teacher_id === user.userId;
       if (!isAdmin && !isFormTeacher) return { error: "Only the form teacher or an admin can write remarks." };
 
+      const prev = (
+        await c.query<{ teacher_remark: string | null; principal_remark: string | null; is_published: boolean }>(
+          "select teacher_remark, principal_remark, is_published from report_remarks where student_id = $1 and term_id = $2",
+          [studentId, termId]
+        )
+      ).rows[0];
       await c.query(
         `insert into report_remarks (school_id, student_id, term_id, teacher_remark, principal_remark)
          values ($1, $2, $3, $4, $5)
@@ -106,6 +125,18 @@ export async function saveRemarks(_: FormState, fd: FormData): Promise<FormState
            principal_remark = case when $6 then excluded.principal_remark else report_remarks.principal_remark end`,
         [user.schoolId, studentId, termId, teacher || null, isAdmin ? principal || null : null, isAdmin]
       );
+      const newTeacher = teacher || null;
+      const newPrincipal = isAdmin ? principal || null : (prev?.principal_remark ?? null);
+      if (prev?.is_published && (newTeacher !== (prev.teacher_remark ?? null) || newPrincipal !== (prev.principal_remark ?? null))) {
+        await audit(c, user, {
+          action: "remarks.edit_published",
+          entity: "student",
+          entityId: studentId,
+          summary: "Changed remarks on a published report card",
+          before: { teacher: prev.teacher_remark, principal: prev.principal_remark },
+          after: { teacher: newTeacher, principal: newPrincipal },
+        });
+      }
       return {};
     });
     if ("error" in result) return { error: result.error };

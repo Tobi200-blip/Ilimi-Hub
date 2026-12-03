@@ -48,9 +48,10 @@ export default async function ReportsPage({
   });
   const { terms, term, classes, cls, rows } = data;
 
-  // Same competition ranking the report card uses: ties share a position.
+  // Same ranking the report card uses (by average per subject): ties share a position.
   const scored = rows.filter((r) => r.subjects > 0);
-  const position = (r: Row) => 1 + scored.filter((o) => o.total > r.total).length;
+  const avg = (r: Row) => r.total / r.subjects;
+  const position = (r: Row) => 1 + scored.filter((o) => avg(o) > avg(r)).length;
   const publishedCount = scored.filter((r) => r.published).length;
 
   const q = (extra: Record<string, string>) => {

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { dbError, str, UUID_RE, type FormState } from "@/lib/form";
 import { loadComponents } from "@/lib/results";
+import { audit } from "@/lib/audit";
 
 /**
  * Saves one subject's scores for one class, this term.
@@ -53,6 +54,8 @@ export async function saveScores(_: FormState, fd: FormData): Promise<FormState>
           continue;
         }
         for (const k of comps) {
+          // A box that wasn't submitted at all means "leave as is"; an empty box means "clear it".
+          if (!fd.has(`sc_${s.id}_${k.id}`)) continue;
           const raw = str(fd, `sc_${s.id}_${k.id}`);
           if (raw === "") {
             delS.push(s.id);
@@ -73,6 +76,32 @@ export async function saveScores(_: FormState, fd: FormData): Promise<FormState>
         return { error: "Some scores need fixing. Nothing was saved.", details: errors.slice(0, 8) };
       }
 
+      // Admins may correct a published result, but every change is written to the audit log.
+      const changes: { id: string; name: string; diff: Record<string, [number | null, number | null]> }[] = [];
+      if (isAdmin) {
+        const pub = students.filter((s) => s.published);
+        if (pub.length > 0) {
+          const old = await c.query<{ student_id: string; component_id: string; score: number }>(
+            "select student_id, component_id, score::float8 as score from scores where subject_id = $1 and term_id = $2 and student_id = any($3::uuid[])",
+            [subjectId, term.id, pub.map((s) => s.id)]
+          );
+          const was = new Map(old.rows.map((r) => [`${r.student_id}|${r.component_id}`, r.score]));
+          const now = new Map<string, number | null>();
+          upS.forEach((sid, i) => now.set(`${sid}|${upC[i]}`, upV[i]));
+          delS.forEach((sid, i) => now.set(`${sid}|${delC[i]}`, null));
+          for (const s of pub) {
+            const diff: Record<string, [number | null, number | null]> = {};
+            for (const k of comps) {
+              if (!now.has(`${s.id}|${k.id}`)) continue; // not part of this save
+              const a = was.get(`${s.id}|${k.id}`) ?? null;
+              const b = now.get(`${s.id}|${k.id}`) ?? null;
+              if (a !== b) diff[k.name] = [a, b];
+            }
+            if (Object.keys(diff).length > 0) changes.push({ id: s.id, name: s.full_name, diff });
+          }
+        }
+      }
+
       if (upS.length > 0) {
         await c.query(
           `insert into scores (school_id, student_id, subject_id, term_id, component_id, score, entered_by)
@@ -88,6 +117,16 @@ export async function saveScores(_: FormState, fd: FormData): Promise<FormState>
              and (student_id, component_id) in (select s, c from unnest($3::uuid[], $4::uuid[]) as x(s, c))`,
           [subjectId, term.id, delS, delC]
         );
+      }
+      for (const ch of changes) {
+        await audit(c, user, {
+          action: "scores.edit_published",
+          entity: "student",
+          entityId: ch.id,
+          summary: `Changed published ${cs.rows[0].subject} scores for ${ch.name} (${term.name})`,
+          before: Object.fromEntries(Object.entries(ch.diff).map(([k, v]) => [k, v[0]])),
+          after: Object.fromEntries(Object.entries(ch.diff).map(([k, v]) => [k, v[1]])),
+        });
       }
       return { saved: upS.length, subject: cs.rows[0].subject, term: term.name, skipped };
     });

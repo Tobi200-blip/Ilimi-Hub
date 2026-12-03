@@ -124,12 +124,13 @@ export async function loadReport(c: PoolClient, studentId: string, termId: strin
   const total = subjects.reduce((a, s) => a + (s.total ?? 0), 0);
   const average = subjects.length > 0 ? subjects.reduce((a, s) => a + (s.pct ?? 0), 0) / subjects.length : null;
 
-  // Position among the active students of the same class who have scores this term. Ties share a position.
+  // Position among the active students of the same class who have scores this term, ranked on their average
+  // per subject (so a student who takes fewer subjects isn't ranked lower for it). Ties share a position.
   let position: number | null = null;
   let classSize = 0;
   if (student.class_id) {
     const t = await c.query<{ student_id: string; total: number }>(
-      `select x.student_id, sum(x.score)::float8 as total
+      `select x.student_id, (sum(x.score) / count(distinct x.subject_id))::float8 as total
        from scores x join students s on s.id = x.student_id and s.school_id = x.school_id
        where s.class_id = $1 and x.term_id = $2 and s.status = 'active'
        group by x.student_id`,

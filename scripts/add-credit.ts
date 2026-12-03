@@ -46,6 +46,10 @@ async function main() {
       "insert into message_ledger (school_id, kind, amount, note, reference) values ($1, 'topup', $2, $3, $4)",
       [id, amount, note, reference]
     );
+    await pool.query(
+      "insert into audit_log (school_id, actor_id, actor_name, action, entity, summary, after) values ($1, null, 'Ilimi Hub (top-up script)', 'wallet.topup', 'school', $2, $3)",
+      [id, `Added ₦${amount.toLocaleString("en-NG")} message credit (${note})`, JSON.stringify({ amount, note, reference })]
+    );
     const bal = await pool.query("select coalesce(sum(amount), 0) as b from message_ledger where school_id = $1", [id]);
     console.log(`Added ₦${amount.toLocaleString("en-NG")} to ${name}. New balance: ₦${Number(bal.rows[0].b).toLocaleString("en-NG")}`);
   } catch (e) {
