@@ -21,7 +21,7 @@ export default async function BillingPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold">Billing</h1>
+        <h1 className="text-xl font-semibold">Messages</h1>
         <p className="text-sm text-neutral-500">Your school&apos;s message balance.</p>
       </div>
 

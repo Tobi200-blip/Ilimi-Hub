@@ -6,22 +6,24 @@ import Logo from "@/components/Logo";
 import SignOutButton from "@/components/SignOutButton";
 
 function linksFor(role: Role, unread: number) {
-  const links: { href: string; label: string; icon: NavIcon; badge?: number }[] = [
+  const links: { href: string; label: string; icon: NavIcon; badge?: number; more?: boolean }[] = [
     { href: "/dashboard", label: "Dashboard", icon: "home" },
   ];
   if (role === "parent") {
     links.push({ href: "/results", label: "Results", icon: "results" });
+    links.push({ href: "/fees", label: "Fees", icon: "fees" });
     links.push({ href: "/notifications", label: "Alerts", icon: "bell", badge: unread });
   }
   if (role === "proprietor" || role === "admin" || role === "teacher") {
-    links.push({ href: "/students", label: "Students", icon: "students" });
+    links.push({ href: "/students", label: "Students", icon: "students", more: role !== "teacher" });
     links.push({ href: "/attendance", label: "Attendance", icon: "attendance" });
     links.push({ href: "/results", label: "Results", icon: "results" });
   }
   if (role === "proprietor" || role === "admin") {
-    links.push({ href: "/staff", label: "Staff", icon: "staff" });
-    links.push({ href: "/billing", label: "Billing", icon: "billing" });
-    links.push({ href: "/setup", label: "Setup", icon: "setup" });
+    links.push({ href: "/fees", label: "Fees", icon: "fees" });
+    links.push({ href: "/staff", label: "Staff", icon: "staff", more: true });
+    links.push({ href: "/billing", label: "Messages", icon: "billing", more: true });
+    links.push({ href: "/setup", label: "Setup", icon: "setup", more: true });
   }
   return links;
 }
