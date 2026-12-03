@@ -1,7 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { remindAllSchools } from "@/lib/reminders";
 
-export const runtime = "nodejs";
 export const maxDuration = 60;
 
 // Vercel Cron calls this daily (see vercel.json) and sends "Authorization: Bearer <CRON_SECRET>".

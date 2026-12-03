@@ -1,6 +1,5 @@
 import { finalizeOnline, validSignature } from "@/lib/paystack";
 
-export const runtime = "nodejs";
 
 /**
  * Paystack calls this when a payment is made. Nothing is trusted until the signature checks out.
