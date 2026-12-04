@@ -190,7 +190,7 @@ export default async function ResultsPage({
                 <h2 className="text-base font-semibold">
                   {cls.name} · {subject.name}
                 </h2>
-                <p className="text-sm text-neutral-500">Leave a box empty if there is no score yet. Press Enter to jump to the next student.</p>
+                <p className="text-sm text-neutral-500">Leave a box empty if there is no score yet. Press Enter to move to the next box.</p>
               </div>
               {rows.length === 0 ? (
                 <p className="text-sm text-neutral-500">No active students in this class yet.</p>

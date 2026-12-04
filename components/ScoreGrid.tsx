@@ -6,7 +6,7 @@ type Row = { id: string; full_name: string; published: boolean; scores: Record<s
 
 /**
  * Score entry as a mark sheet: the headings (CA1, CA2, Exam...) appear once, students go down the side.
- * Totals update as you type, a score above its maximum turns red, and Enter moves down to the next student.
+ * Totals update as you type, a score above its maximum turns red, and Enter moves to the next box, then on to the next student.
  */
 export default function ScoreGrid({ components, rows, isAdmin }: { components: Comp[]; rows: Row[]; isAdmin: boolean }) {
   const [vals, setVals] = useState<Record<string, string>>(() => {
@@ -19,10 +19,12 @@ export default function ScoreGrid({ components, rows, isAdmin }: { components: C
   const num = (v: string) => (v.trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
   const maxTotal = components.reduce((a, k) => a + Number(k.max), 0);
 
-  function onKey(e: React.KeyboardEvent<HTMLInputElement>, ri: number, ci: number) {
+  function onKey(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key !== "Enter") return;
     e.preventDefault();
-    const next = table.current?.querySelector<HTMLInputElement>(`input[data-r="${ri + 1}"][data-c="${ci}"]:not(:disabled)`);
+    // Row by row: next box in this student's row, then the first box of the next student.
+    const boxes = Array.from(table.current?.querySelectorAll<HTMLInputElement>("input:not(:disabled)") ?? []);
+    const next = boxes[boxes.indexOf(e.currentTarget) + 1];
     if (next) {
       next.focus();
       next.select();
@@ -48,18 +50,18 @@ export default function ScoreGrid({ components, rows, isAdmin }: { components: C
           </tr>
         </thead>
         <tbody>
-          {rows.map((s, ri) => {
+          {rows.map((s) => {
             const locked = s.published && !isAdmin;
             const parts = components.map((k) => num(vals[`${s.id}_${k.id}`]));
             const any = parts.some((x) => x !== null);
             const total = parts.reduce<number>((a, x) => a + (x ?? 0), 0);
             return (
               <tr key={s.id} className="group">
-                <th scope="row" className="sticky left-0 z-10 max-w-[8.5rem] border-t border-neutral-100 bg-white py-2 pr-2 text-left font-medium">
+                <th scope="row" className="sticky left-0 z-10 max-w-[8.5rem] border-t border-neutral-100 bg-white py-2 pr-2 text-left font-bold text-neutral-900">
                   <span className="block truncate">{s.full_name}</span>
                   {s.published && <span className="text-[11px] font-normal text-green-700">Published</span>}
                 </th>
-                {components.map((k, ci) => {
+                {components.map((k) => {
                   const v = vals[`${s.id}_${k.id}`];
                   const n = num(v);
                   const bad = (v.trim() !== "" && n === null) || (n !== null && (n < 0 || n > Number(k.max)));
@@ -69,9 +71,7 @@ export default function ScoreGrid({ components, rows, isAdmin }: { components: C
                         name={`sc_${s.id}_${k.id}`}
                         value={v}
                         onChange={(e) => setVals((p) => ({ ...p, [`${s.id}_${k.id}`]: e.target.value }))}
-                        onKeyDown={(e) => onKey(e, ri, ci)}
-                        data-r={ri}
-                        data-c={ci}
+                        onKeyDown={onKey}
                         inputMode="decimal"
                         enterKeyHint="next"
                         autoComplete="off"
