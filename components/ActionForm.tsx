@@ -1,6 +1,7 @@
 "use client";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormState } from "@/lib/form";
+import Toast, { type ToastData } from "@/components/Toast";
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
 
@@ -29,6 +30,12 @@ export default function ActionForm({
   const ref = useRef<HTMLFormElement>(null);
   const [reviewing, setReviewing] = useState<{ fd: FormData; title: string; body: React.ReactNode; confirmLabel?: string } | null>(null);
 
+  // One toast per server response; closing it marks that response as dismissed.
+  const [submits, setSubmits] = useState(0);
+  const [dismissed, setDismissed] = useState<FormState | null>(null);
+  const toast: ToastData | null =
+    dismissed === state ? null : state.error ? { id: submits, kind: "error", text: state.error } : state.message ? { id: submits, kind: "success", text: state.message } : null;
+
   useEffect(() => {
     if (resetOnSuccess && state.message) ref.current?.reset();
   }, [state, resetOnSuccess]);
@@ -46,6 +53,7 @@ export default function ActionForm({
           setReviewing({ fd, ...r });
           return;
         }
+        setSubmits((n) => n + 1);
         startTransition(() => formAction(fd));
       }}
     >
@@ -68,6 +76,7 @@ export default function ActionForm({
                 onClick={() => {
                   const fd = reviewing.fd;
                   setReviewing(null);
+                  setSubmits((n) => n + 1);
                   startTransition(() => formAction(fd));
                 }}
               >
@@ -77,11 +86,6 @@ export default function ActionForm({
           </div>
         </div>
       )}
-      {state.error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
-          {state.error}
-        </p>
-      )}
       {state.details && state.details.length > 0 && (
         <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-red-600">
           {state.details.map((d, i) => (
@@ -89,11 +93,7 @@ export default function ActionForm({
           ))}
         </ul>
       )}
-      {state.message && (
-        <p role="status" className="mt-2 whitespace-pre-line break-words rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
-          {state.message}
-        </p>
-      )}
+      {toast && <Toast key={toast.id} toast={toast} onClose={() => setDismissed(state)} />}
     </form>
   );
 }

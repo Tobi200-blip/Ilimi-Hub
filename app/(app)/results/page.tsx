@@ -3,7 +3,8 @@ import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { first, UUID_RE } from "@/lib/form";
 import ActionForm from "@/components/ActionForm";
-import { badge, btnPrimary, btnSecondary, card, hero, input } from "@/lib/ui";
+import ScoreGrid from "@/components/ScoreGrid";
+import { badge, btnPrimary, btnSecondary, card, hero } from "@/lib/ui";
 import Progress from "@/components/Progress";
 import { loadComponents, loadTerms } from "@/lib/results";
 import { saveScores } from "./actions";
@@ -189,9 +190,7 @@ export default async function ResultsPage({
                 <h2 className="text-base font-semibold">
                   {cls.name} · {subject.name}
                 </h2>
-                <p className="text-sm text-neutral-500">
-                  Leave a box empty if there is no score yet.
-                </p>
+                <p className="text-sm text-neutral-500">Leave a box empty if there is no score yet. Press Enter to jump to the next student.</p>
               </div>
               {rows.length === 0 ? (
                 <p className="text-sm text-neutral-500">No active students in this class yet.</p>
@@ -199,35 +198,7 @@ export default async function ResultsPage({
                 <ActionForm key={`${cls.id}-${subject.id}`} action={saveScores} className="space-y-4">
                   <input type="hidden" name="class_id" value={cls.id} />
                   <input type="hidden" name="subject_id" value={subject.id} />
-                  <ul className="divide-y divide-neutral-100">
-                    {rows.map((s) => {
-                      const locked = s.published && !isAdmin;
-                      return (
-                        <li key={s.id} className="space-y-2 py-3">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="min-w-0 truncate font-medium">{s.full_name}</p>
-                            {s.published && <span className={`${badge} shrink-0 bg-green-50 text-green-700`}>Published</span>}
-                          </div>
-                          <div className="flex flex-wrap gap-3">
-                            {components.map((k) => (
-                              <label key={k.id} className="text-xs text-neutral-500">
-                                {k.name} <span className="text-neutral-400">/ {k.max}</span>
-                                <input
-                                  name={`sc_${s.id}_${k.id}`}
-                                  inputMode="decimal"
-                                  autoComplete="off"
-                                  defaultValue={s.scores[k.id] ?? ""}
-                                  disabled={locked}
-                                  aria-label={`${s.full_name} ${k.name}`}
-                                  className={`${input} mt-1 w-24 text-center`}
-                                />
-                              </label>
-                            ))}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <ScoreGrid components={components} rows={rows} isAdmin={isAdmin} />
                   <button className={`${btnPrimary} w-full py-3`}>Save scores</button>
                 </ActionForm>
               )}
