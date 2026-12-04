@@ -111,7 +111,7 @@ export default function RegisterForm({
           </li>
         ))}
       </ul>
-      <button className={btnPrimary}>Review and save</button>
+      <button className={`${btnPrimary} w-full py-3`}>Review and save</button>
     </ActionForm>
   );
 }

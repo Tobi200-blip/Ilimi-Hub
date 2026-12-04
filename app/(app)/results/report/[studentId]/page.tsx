@@ -5,7 +5,7 @@ import { withTenant } from "@/lib/db";
 import { first, UUID_RE } from "@/lib/form";
 import ActionForm from "@/components/ActionForm";
 import PrintButton from "@/components/PrintButton";
-import { btnPrimary, card, input, label } from "@/lib/ui";
+import { btnPrimary, card, hero, input, label } from "@/lib/ui";
 import { heldForFees, loadReport, loadTerms, ordinal, round1 } from "@/lib/results";
 import { saveRemarks } from "../../reports/actions";
 
@@ -76,6 +76,38 @@ export default async function ReportCardPage({
         <div role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 print:hidden">
           Not published yet. Parents can&apos;t see this report card.
         </div>
+      )}
+
+      {r.subjects.length > 0 && (
+        <section className={`${hero} space-y-4 print:hidden`} aria-label="Summary">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="truncate text-xl font-semibold">{r.student.full_name}</p>
+              <p className="text-xs text-white/85">
+                {r.student.class_name ?? "No class"} · {r.term.name}, {r.term.session}
+              </p>
+            </div>
+            {r.position !== null && (
+              <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white">
+                Position {ordinal(r.position)} of {r.classSize}
+              </span>
+            )}
+          </div>
+          <div className="flex gap-8">
+            <div>
+              <p className="text-3xl font-bold leading-tight">{r.average === null ? "—" : `${round1(r.average)}%`}</p>
+              <p className="text-xs text-white/85">Average</p>
+            </div>
+            <div>
+              <p className="text-3xl font-bold leading-tight">{round1(r.total)}</p>
+              <p className="text-xs text-white/85">Total score</p>
+            </div>
+            <div>
+              <p className="text-3xl font-bold leading-tight">{r.subjects.length}</p>
+              <p className="text-xs text-white/85">Subjects</p>
+            </div>
+          </div>
+        </section>
       )}
 
       <article className={`${card} space-y-5 print:border-0 print:p-0 print:shadow-none`} aria-label="Report card">

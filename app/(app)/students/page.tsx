@@ -2,7 +2,9 @@ import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { first, UUID_RE } from "@/lib/form";
-import { badge, btnPrimary, btnSecondary, btnSmall, card, input } from "@/lib/ui";
+import { badge, btnPrimary, btnSecondary, btnSmall, card, hero, input } from "@/lib/ui";
+import Progress from "@/components/Progress";
+import { addDays, lagosToday, naira } from "@/lib/dates";
 
 const PAGE_SIZE = 25;
 
@@ -12,7 +14,9 @@ type Row = {
   full_name: string;
   status: string;
   class_name: string | null;
+  owed: number;
 };
+type ClassCard = { id: string; name: string; students: number; attendance: number | null };
 
 export default async function StudentsPage({
   searchParams,
@@ -30,11 +34,13 @@ export default async function StudentsPage({
   // Escape LIKE wildcards so a search for "50%" matches literally.
   const pattern = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
 
-  const { rows, total, classes } = await withTenant(user.schoolId, async (c) => {
+  const { rows, total, classes, active, cards } = await withTenant(user.schoolId, async (c) => {
     const where = `where ($1::text is null or s.full_name ilike $1 or s.admission_no ilike $1)
                      and ($2::uuid is null or s.class_id = $2)`;
     const list = await c.query<Row>(
-      `select s.id, s.admission_no, s.full_name, s.status, c.name as class_name
+      `select s.id, s.admission_no, s.full_name, s.status, c.name as class_name,
+              coalesce((select b.balance from fee_balances b join terms t on t.id = b.term_id and t.school_id = b.school_id
+                        where b.student_id = s.id and t.is_current), 0)::float8 as owed
        from students s left join classes c on c.id = s.class_id and c.school_id = s.school_id
        ${where}
        order by s.full_name, s.admission_no
@@ -46,7 +52,19 @@ export default async function StudentsPage({
       [pattern, classId]
     );
     const cl = await c.query<{ id: string; name: string }>("select id, name from classes order by name");
-    return { rows: list.rows, total: count.rows[0].n, classes: cl.rows };
+    const active = (await c.query<{ n: number }>("select count(*)::int as n from students where status = 'active'")).rows[0].n;
+    const cards = (
+      await c.query<ClassCard>(
+        `select cl.id, cl.name, count(distinct s.id)::int as students,
+                round(100.0 * count(a.*) filter (where a.status <> 'absent') / nullif(count(a.*), 0))::float8 as attendance
+         from classes cl
+         left join students s on s.class_id = cl.id and s.school_id = cl.school_id and s.status = 'active'
+         left join student_attendance a on a.student_id = s.id and a.school_id = s.school_id and a.date >= $1
+         group by cl.id, cl.name order by cl.name`,
+        [addDays(lagosToday(), -30)]
+      )
+    ).rows;
+    return { rows: list.rows, total: count.rows[0].n, classes: cl.rows, active, cards };
   });
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -78,6 +96,38 @@ export default async function StudentsPage({
         )}
       </div>
 
+      {canEdit && !q && !classId && page === 1 && (
+        <>
+          <section className={`${hero} space-y-3`} aria-label="Enrolment">
+            <p className="text-sm font-medium text-white/85">Enrolment</p>
+            <p className="flex flex-wrap items-end gap-x-2">
+              <span className="text-4xl font-semibold leading-tight">{active}</span>
+              <span className="pb-1 text-sm text-white/85">active students</span>
+            </p>
+            <Progress onDark percent={total > 0 ? (active / total) * 100 : 0} label="Active students" />
+            <p className="text-xs text-white/85">
+              {cards.length} {cards.length === 1 ? "class" : "classes"} · {total - active} not active
+            </p>
+          </section>
+          {cards.length > 0 && (
+            <section className="grid grid-cols-2 gap-3" aria-label="Classes">
+              {cards.map((k) => (
+                <Link key={k.id} href={`/students?class=${k.id}`} className="space-y-1 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm hover:bg-neutral-50">
+                  <p className="text-lg font-semibold text-brand-700">{k.name}</p>
+                  <p className="text-xs text-neutral-500">
+                    {k.students} {k.students === 1 ? "student" : "students"}
+                  </p>
+                  <p className="flex justify-between pt-1 text-xs">
+                    <span className="text-neutral-500">Attendance</span>
+                    <span className="font-semibold">{k.attendance === null ? "—" : `${k.attendance}%`}</span>
+                  </p>
+                </Link>
+              ))}
+            </section>
+          )}
+        </>
+      )}
+
       <form method="get" className="flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Search name or admission no." className={`${input} min-w-0 flex-1`} />
         <select name="class" defaultValue={classId ?? ""} className={`${input} w-auto`}>
@@ -108,14 +158,20 @@ export default async function StudentsPage({
         <ul className={`${card} divide-y divide-neutral-100 p-0`}>
           {rows.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{s.full_name}</p>
-                <p className="truncate text-sm text-neutral-500">
-                  {s.admission_no} · {s.class_name ?? "No class"}
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700" aria-hidden>
+                  {s.full_name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{s.full_name}</p>
+                  <p className="truncate text-sm text-neutral-500">
+                    {s.admission_no} · {s.class_name ?? "No class"}
+                  </p>
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {s.status !== "active" && <span className={`${badge} capitalize`}>{s.status}</span>}
+                {canEdit && s.status === "active" && s.owed > 0 && <span className={`${badge} bg-red-50 text-red-700`}>{naira(s.owed)} owed</span>}
                 {canEdit && (
                   <Link href={`/students/${s.id}/edit`} className={btnSmall}>
                     Edit

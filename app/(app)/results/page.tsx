@@ -3,7 +3,8 @@ import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { first, UUID_RE } from "@/lib/form";
 import ActionForm from "@/components/ActionForm";
-import { badge, btnPrimary, btnSecondary, card, input } from "@/lib/ui";
+import { badge, btnPrimary, btnSecondary, card, hero, input } from "@/lib/ui";
+import Progress from "@/components/Progress";
 import { loadComponents, loadTerms } from "@/lib/results";
 import { saveScores } from "./actions";
 
@@ -70,6 +71,14 @@ export default async function ResultsPage({
   });
 
   const { term, components, classes, cls, subjects, subject, rows } = data;
+  // Entry progress for this class and subject: a student is "done" once every score box has a value.
+  const maxTotal = components.reduce((a, k) => a + Number(k.max), 0);
+  const done = rows.filter((s) => components.length > 0 && components.every((k) => s.scores[k.id] !== undefined)).length;
+  const withAny = rows.filter((s) => Object.keys(s.scores).length > 0);
+  const avgPct =
+    withAny.length > 0 && maxTotal > 0
+      ? Math.round((withAny.reduce((a, s) => a + Object.values(s.scores).reduce((x, y) => x + y, 0), 0) / withAny.length / maxTotal) * 100)
+      : null;
 
   return (
     <>
@@ -132,8 +141,8 @@ export default async function ResultsPage({
                   key={x.id}
                   href={`/results?class=${x.id}`}
                   aria-current={x.id === cls.id ? "page" : undefined}
-                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${
-                    x.id === cls.id ? "bg-brand-700 text-white" : "border border-neutral-300 bg-white hover:bg-neutral-100"
+                  className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium ${
+                    x.id === cls.id ? "bg-brand-700 text-white" : "border border-neutral-200 bg-white hover:bg-neutral-100"
                   }`}
                 >
                   {x.name}
@@ -149,13 +158,29 @@ export default async function ResultsPage({
                   href={`/results?class=${cls.id}&subject=${x.id}`}
                   aria-current={x.id === subject?.id ? "page" : undefined}
                   className={`whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium ${
-                    x.id === subject?.id ? "bg-neutral-900 text-white" : "border border-neutral-300 bg-white hover:bg-neutral-100"
+                    x.id === subject?.id ? "bg-neutral-900 text-white" : "border border-neutral-200 bg-white hover:bg-neutral-100"
                   }`}
                 >
                   {x.name}
                 </Link>
               ))}
             </nav>
+          )}
+
+          {term && subject && components.length > 0 && rows.length > 0 && (
+            <section className={`${hero} space-y-3`} aria-label="Score entry summary">
+              <p className="text-sm font-medium text-white/85">
+                {cls.name} · {subject.name}
+              </p>
+              <p className="flex flex-wrap items-end gap-x-2">
+                <span className="text-4xl font-semibold leading-tight">{avgPct === null ? "—" : `${avgPct}%`}</span>
+                <span className="pb-1 text-sm text-white/85">class average</span>
+              </p>
+              <Progress onDark percent={(done / rows.length) * 100} label="Scores entered" />
+              <p className="text-xs text-white/85">
+                {done} of {rows.length} students have all scores entered
+              </p>
+            </section>
           )}
 
           {term && subject && components.length > 0 && (
@@ -203,7 +228,7 @@ export default async function ResultsPage({
                       );
                     })}
                   </ul>
-                  <button className={btnPrimary}>Save scores</button>
+                  <button className={`${btnPrimary} w-full py-3`}>Save scores</button>
                 </ActionForm>
               )}
             </section>
@@ -246,8 +271,13 @@ async function ParentResults({ userId, schoolId }: { userId: string; schoolId: s
       ) : (
         kids.map((k) => (
           <section key={k.id} className={`${card} space-y-3`}>
-            <div className="flex items-start justify-between gap-3">
-              <p className="min-w-0 truncate font-medium">{k.full_name}</p>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700" aria-hidden>
+                  {k.full_name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                </span>
+                <p className="min-w-0 truncate font-medium">{k.full_name}</p>
+              </div>
               {k.class_name && <span className={badge}>{k.class_name}</span>}
             </div>
             {k.terms.length === 0 ? (
