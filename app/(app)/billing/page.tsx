@@ -22,7 +22,7 @@ export default async function BillingPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold">Messages</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Messages</h1>
         <p className="text-sm text-neutral-500">Your school&apos;s message balance.</p>
       </div>
 
@@ -36,7 +36,7 @@ export default async function BillingPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">History</h2>
+        <h2 className="text-base font-semibold">History</h2>
         {rows.length === 0 ? (
           <div className={`${card} text-sm text-neutral-600`}>No activity yet.</div>
         ) : (

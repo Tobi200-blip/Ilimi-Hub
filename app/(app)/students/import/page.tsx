@@ -9,7 +9,7 @@ export default async function ImportStudentsPage() {
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Import students</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Import students</h1>
 
       <div className={`${card} space-y-2 text-sm`}>
         <p>

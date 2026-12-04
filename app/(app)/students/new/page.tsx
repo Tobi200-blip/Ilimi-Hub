@@ -13,7 +13,7 @@ export default async function NewStudentPage() {
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Add student</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Add student</h1>
       <div className={card}>
         <StudentForm action={createStudent} classes={classes} submitLabel="Add student" maxDob={todayIso()} />
       </div>

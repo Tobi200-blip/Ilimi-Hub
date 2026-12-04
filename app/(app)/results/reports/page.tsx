@@ -65,14 +65,14 @@ export default async function ReportsPage({
         <Link href="/results" className="text-sm text-neutral-500 underline">
           ← Results
         </Link>
-        <h1 className="mt-1 text-xl font-semibold">Report cards</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Report cards</h1>
         <p className="text-sm text-neutral-500">{term ? `${term.name}, ${term.session}` : "No term set up yet"}</p>
       </div>
 
       {terms.length > 1 && (
         <form method="get" className="flex flex-wrap items-end gap-2">
           {cls && <input type="hidden" name="class" value={cls.id} />}
-          <select name="term" defaultValue={term?.id} aria-label="Term" className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select name="term" defaultValue={term?.id} aria-label="Term" className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
             {terms.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}, {t.session}
@@ -108,7 +108,7 @@ export default async function ReportsPage({
         <section className={`${card} space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold">{cls.name}</h2>
+              <h2 className="text-base font-semibold">{cls.name}</h2>
               <p className="text-sm text-neutral-500">
                 {scored.length} of {rows.length} students have scores · {publishedCount} published
               </p>

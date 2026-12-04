@@ -7,9 +7,10 @@ import ActionForm from "@/components/ActionForm";
 import PaymentForm from "@/components/PaymentForm";
 import PayOnlineForm from "@/components/PayOnlineForm";
 import { paystackConfigured } from "@/lib/paystack";
-import { badge, btnDanger, btnPrimary, btnSecondary, card, input, label } from "@/lib/ui";
+import { badge, btnDanger, btnPrimary, btnSecondary, card, hero, input, label } from "@/lib/ui";
+import Progress from "@/components/Progress";
 import { naira } from "@/lib/dates";
-import { METHOD_LABEL, money } from "@/lib/fees";
+import { METHOD_LABEL, money, nairaClean } from "@/lib/fees";
 import { loadTerms } from "@/lib/results";
 import { addAdjustment, reversePayment, voidAdjustment } from "../actions";
 
@@ -97,7 +98,7 @@ export default async function StudentFeesPage({
   if (!term || !("bal" in data)) {
     return (
       <>
-        <h1 className="text-xl font-semibold">{student.full_name}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{student.full_name}</h1>
         <div className={`${card} text-sm text-neutral-600`}>No term has been set up yet.</div>
       </>
     );
@@ -119,7 +120,7 @@ export default async function StudentFeesPage({
         <Link href={backHref} className="text-sm text-neutral-500 underline">
           ← Fees
         </Link>
-        <h1 className="mt-1 text-xl font-semibold">{student.full_name}</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{student.full_name}</h1>
         <p className="text-sm text-neutral-500">
           {student.class_name ?? "No class"} · {student.admission_no} · {term.name}, {term.session}
         </p>
@@ -127,7 +128,7 @@ export default async function StudentFeesPage({
 
       {terms.length > 1 && (
         <form method="get" className="flex flex-wrap items-end gap-2">
-          <select name="term" defaultValue={term.id} aria-label="Term" className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select name="term" defaultValue={term.id} aria-label="Term" className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
             {terms.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}, {t.session}
@@ -138,21 +139,19 @@ export default async function StudentFeesPage({
         </form>
       )}
 
-      <section className={`${card} space-y-3`} aria-label="Balance">
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-lg bg-neutral-50 p-3">
-            <p className="text-xs text-neutral-500">To pay</p>
-            <p className="font-semibold">{naira(money(bal.charged + bal.surcharges - bal.discounts))}</p>
-          </div>
-          <div className="rounded-lg bg-green-50 p-3">
-            <p className="text-xs text-green-800">Paid</p>
-            <p className="font-semibold text-green-700">{naira(bal.paid)}</p>
-          </div>
-          <div className={`rounded-lg p-3 ${bal.balance > 0 ? "bg-red-50" : "bg-green-50"}`}>
-            <p className={`text-xs ${bal.balance > 0 ? "text-red-800" : "text-green-800"}`}>Balance</p>
-            <p className={`font-semibold ${bal.balance > 0 ? "text-red-700" : "text-green-700"}`}>{naira(bal.balance)}</p>
-          </div>
-        </div>
+      <section className={`${hero} space-y-3`} aria-label="Balance">
+        <p className="text-sm font-medium text-white/85">{bal.balance > 0 ? "Balance to pay" : "Fully paid"}</p>
+        <p className="flex flex-wrap items-end gap-x-2">
+          <span className="text-4xl font-semibold leading-tight">{nairaClean(Math.max(bal.balance, 0))}</span>
+          <span className="pb-1 text-sm text-white/85">of {nairaClean(net)}</span>
+        </p>
+        <Progress onDark percent={net > 0 ? (bal.paid / net) * 100 : 0} label="Fees paid" />
+        <p className="text-xs text-white/85">
+          {nairaClean(bal.paid)} paid · {net > 0 ? Math.min(100, Math.round((bal.paid / net) * 100)) : 0}%
+        </p>
+      </section>
+
+      <section className="space-y-3">
         {earlier > 0 && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Also owing {naira(earlier)} from earlier terms.</p>}
         {!isAdmin && bal.balance > 0 &&
           (paystackConfigured() ? (
@@ -163,7 +162,7 @@ export default async function StudentFeesPage({
       </section>
 
       <section className={`${card} space-y-2`}>
-        <h2 className="font-semibold">What this covers</h2>
+        <h2 className="text-base font-semibold">What this covers</h2>
         {items.length === 0 && adjustments.length === 0 ? (
           <p className="text-sm text-neutral-500">No fees have been set for this term yet.</p>
         ) : (
@@ -201,7 +200,7 @@ export default async function StudentFeesPage({
 
       {schedule.length > 0 && net > 0 && (
         <section className={`${card} space-y-2`}>
-          <h2 className="font-semibold">Payment plan</h2>
+          <h2 className="text-base font-semibold">Payment plan</h2>
           <ul className="divide-y divide-neutral-100 text-sm">
             {schedule.map((p) => (
               <li key={p.label + p.due} className="flex items-center justify-between gap-3 py-2">
@@ -223,7 +222,7 @@ export default async function StudentFeesPage({
       )}
 
       <section className={`${card} space-y-2`}>
-        <h2 className="font-semibold">Payments</h2>
+        <h2 className="text-base font-semibold">Payments</h2>
         {payments.length === 0 ? (
           <p className="text-sm text-neutral-500">No payments yet.</p>
         ) : (
@@ -265,7 +264,7 @@ export default async function StudentFeesPage({
       {isAdmin && student.status === "active" && (
         <>
           <section className={`${card} space-y-3`}>
-            <h2 className="font-semibold">Record a payment</h2>
+            <h2 className="text-base font-semibold">Record a payment</h2>
             {bal.charged + bal.surcharges - bal.discounts <= 0 ? (
               <p className="text-sm text-neutral-500">
                 No fees are set for this student this term.{" "}
@@ -281,7 +280,7 @@ export default async function StudentFeesPage({
           </section>
 
           <section className={`${card} space-y-3`}>
-            <h2 className="font-semibold">Discount or extra charge</h2>
+            <h2 className="text-base font-semibold">Discount or extra charge</h2>
             <ActionForm action={addAdjustment} resetOnSuccess className="space-y-3">
               <input type="hidden" name="student_id" value={student.id} />
               <input type="hidden" name="term_id" value={term.id} />

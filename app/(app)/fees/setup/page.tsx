@@ -58,7 +58,7 @@ export default async function FeeSetupPage({
         <Link href="/fees" className="text-sm text-neutral-500 underline">
           ← Fees
         </Link>
-        <h1 className="mt-1 text-xl font-semibold">Fee setup</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Fee setup</h1>
         <p className="text-sm text-neutral-500">{term ? `${term.name}, ${term.session}` : "Add a term under Setup first."}</p>
       </div>
 
@@ -66,7 +66,7 @@ export default async function FeeSetupPage({
         <>
           {terms.length > 1 && (
             <form method="get" className="flex flex-wrap items-end gap-2">
-              <select name="term" defaultValue={term.id} aria-label="Term" className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm">
+              <select name="term" defaultValue={term.id} aria-label="Term" className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
                 {terms.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}, {t.session}
@@ -79,7 +79,7 @@ export default async function FeeSetupPage({
 
           <section className={`${card} space-y-4`}>
             <div>
-              <h2 className="font-semibold">Fees this term</h2>
+              <h2 className="text-base font-semibold">Fees this term</h2>
               <p className="text-sm text-neutral-500">A fee for &quot;All classes&quot; is charged to every student. A class fee is only charged to that class.</p>
             </div>
             {items.length === 0 ? (
@@ -135,7 +135,7 @@ export default async function FeeSetupPage({
 
           {items.length > 0 && classes.length > 0 && (
             <section className={`${card} space-y-2`}>
-              <h2 className="font-semibold">What each student pays</h2>
+              <h2 className="text-base font-semibold">What each student pays</h2>
               <ul className="divide-y divide-neutral-100 text-sm">
                 {perClass.map((cl) => (
                   <li key={cl.id} className="flex justify-between py-1.5">
@@ -149,7 +149,7 @@ export default async function FeeSetupPage({
 
           <section className={`${card} space-y-3`}>
             <div>
-              <h2 className="font-semibold">Installments</h2>
+              <h2 className="text-base font-semibold">Installments</h2>
               <p className="text-sm text-neutral-500">
                 Split the term&apos;s fees into parts, for example 40% at resumption, 30% at midterm, 30% later. The percentages must add up to 100. A student who has paid less than the parts already due is
                 &quot;overdue&quot; and their parents get reminders. Leave every row empty for no plan.
@@ -171,7 +171,7 @@ export default async function FeeSetupPage({
           </section>
 
           <section className={`${card} space-y-3`}>
-            <h2 className="font-semibold">Fee rules</h2>
+            <h2 className="text-base font-semibold">Fee rules</h2>
             <ActionForm action={saveFeeSettings} className="space-y-3" key={`${settings.reminders_enabled}${settings.reminder_gap_days}${settings.hold_results_until_cleared}`}>
               <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" name="reminders_enabled" defaultChecked={settings.reminders_enabled} className="mt-1" />
@@ -191,10 +191,10 @@ export default async function FeeSetupPage({
 
           {terms.length > 1 && (
             <section className={`${card} space-y-3`}>
-              <h2 className="font-semibold">Copy from another term</h2>
+              <h2 className="text-base font-semibold">Copy from another term</h2>
               <ActionForm action={copyFees} className="flex flex-wrap items-end gap-2">
                 <input type="hidden" name="term_id" value={term.id} />
-                <select name="from_term_id" aria-label="Copy from" className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm" defaultValue="">
+                <select name="from_term_id" aria-label="Copy from" className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm" defaultValue="">
                   <option value="" disabled>
                     Choose a term
                   </option>

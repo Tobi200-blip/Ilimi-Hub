@@ -34,7 +34,7 @@ export default async function EditStudentPage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Edit student</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Edit student</h1>
       <div className={card}>
         <StudentForm action={updateStudent} classes={classes} initial={student} submitLabel="Save changes" showStatus maxDob={todayIso()} />
       </div>

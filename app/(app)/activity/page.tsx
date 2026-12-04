@@ -19,7 +19,7 @@ export default async function ActivityPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold">Activity log</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Activity log</h1>
         <p className="text-sm text-neutral-500">
           A record of important changes: published results edited, report cards published, attendance corrected and message credit added. It can&apos;t be edited or deleted.
         </p>

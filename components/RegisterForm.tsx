@@ -101,7 +101,7 @@ export default function RegisterForm({
                     className="peer sr-only"
                   />
                   <span
-                    className={`block min-w-[3.6rem] rounded-lg border border-neutral-300 px-2.5 py-2 text-center text-sm font-medium text-neutral-700 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 ${o.on}`}
+                    className={`block min-w-[3.6rem] rounded-md border border-neutral-300 px-2.5 py-2 text-center text-sm font-medium text-neutral-700 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 ${o.on}`}
                   >
                     {o.label}
                   </span>

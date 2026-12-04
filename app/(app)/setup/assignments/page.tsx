@@ -43,7 +43,7 @@ export default async function AssignmentsPage({
   if (!data.selected) {
     return (
       <>
-        <h1 className="text-xl font-semibold">Teachers and subjects</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Teachers and subjects</h1>
         <div className={`${card} text-sm text-neutral-600`}>
           Add your classes first on the <Link href="/setup" className="underline">Setup</Link> page.
         </div>
@@ -62,7 +62,7 @@ export default async function AssignmentsPage({
         <Link href="/setup" className="text-sm text-neutral-500 underline">
           Back to Setup
         </Link>
-        <h1 className="text-xl font-semibold">Teachers and subjects</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Teachers and subjects</h1>
         <p className="text-sm text-neutral-500">Choose each class&apos;s form teacher and who teaches what.</p>
       </div>
 

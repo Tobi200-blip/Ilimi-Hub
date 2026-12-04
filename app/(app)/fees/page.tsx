@@ -2,10 +2,11 @@ import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import { first, UUID_RE } from "@/lib/form";
-import { badge, btnPrimary, btnSecondary, card, input } from "@/lib/ui";
+import { badge, btnPrimary, btnSecondary, card, hero, input, tile } from "@/lib/ui";
+import Progress from "@/components/Progress";
 import { naira } from "@/lib/dates";
 import { loadTerms } from "@/lib/results";
-import { METHOD_LABEL } from "@/lib/fees";
+import { METHOD_LABEL, nairaShort } from "@/lib/fees";
 
 type Total = { expected: number; received: number; outstanding: number };
 type ClassRow = Total & { id: string; name: string; students: number };
@@ -98,7 +99,7 @@ export default async function FeesPage({
   if (!term || !("total" in data)) {
     return (
       <>
-        <h1 className="text-xl font-semibold">Fees</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Fees</h1>
         <div className={`${card} text-sm text-neutral-600`}>
           Add a term under{" "}
           <Link href="/setup" className="underline">
@@ -116,7 +117,7 @@ export default async function FeesPage({
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Fees</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Fees</h1>
           <p className="text-sm text-neutral-500">
             {term.name}, {term.session}
           </p>
@@ -128,7 +129,7 @@ export default async function FeesPage({
 
       {terms.length > 1 && (
         <form method="get" className="flex flex-wrap items-end gap-2">
-          <select name="term" defaultValue={term.id} aria-label="Term" className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select name="term" defaultValue={term.id} aria-label="Term" className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
             {terms.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}, {t.session}
@@ -147,33 +148,38 @@ export default async function FeesPage({
           </Link>
         </div>
       ) : (
-        <section className="grid grid-cols-2 gap-3" aria-label="Collection summary">
-          <div className={card}>
-            <p className="text-xl font-semibold">{naira(total.expected)}</p>
-            <p className="text-sm text-neutral-500">Expected</p>
-          </div>
-          <div className={card}>
-            <p className="text-xl font-semibold text-green-700">{naira(total.received)}</p>
-            <p className="text-sm text-neutral-500">Received ({rate}%)</p>
-          </div>
-          <div className={`${card} col-span-2`}>
-            <p className="text-xl font-semibold text-red-700">{naira(total.outstanding)}</p>
-            <p className="text-sm text-neutral-500">Still owed</p>
-          </div>
-          {overdue.planned > 0 && (
-            <div className={`${card} col-span-2`}>
-              <p className="text-xl font-semibold text-amber-700">{naira(overdue.amount)}</p>
-              <p className="text-sm text-neutral-500">
-                Overdue now, {overdue.students} student{overdue.students === 1 ? "" : "s"} behind the installment plan
+        <>
+          <section className={`${hero} space-y-3`} aria-label="Collection summary">
+            <p className="text-sm font-medium text-white/85">Collected this term</p>
+            <p className="flex flex-wrap items-end gap-x-2">
+              <span className="text-4xl font-semibold leading-tight">{nairaShort(total.received)}</span>
+              <span className="pb-1 text-sm text-white/85">of {nairaShort(total.expected)}</span>
+            </p>
+            <Progress onDark percent={rate} label="Fees collected" />
+            <p className="text-xs text-white/85">{rate}% collected</p>
+          </section>
+          <section className="grid grid-cols-2 gap-3" aria-label="Still to collect">
+            <div className={`${tile} space-y-1`}>
+              <p className="text-xs text-neutral-500">Still owed</p>
+              <p className="text-lg font-semibold text-red-700">{nairaShort(total.outstanding)}</p>
+              <p className="text-xs text-neutral-500">{naira(total.outstanding)}</p>
+            </div>
+            <div className={`${tile} space-y-1`}>
+              <p className="text-xs text-neutral-500">Overdue</p>
+              <p className={`text-lg font-semibold ${overdue.planned > 0 && overdue.students > 0 ? "text-amber-700" : "text-green-700"}`}>
+                {overdue.planned > 0 ? nairaShort(overdue.amount) : "No plan"}
+              </p>
+              <p className="text-xs text-neutral-500">
+                {overdue.planned > 0 ? `${overdue.students} student${overdue.students === 1 ? "" : "s"} behind plan` : "Installments not set"}
               </p>
             </div>
-          )}
-        </section>
+          </section>
+        </>
       )}
 
       {byMethod.length > 0 && (
         <section className={`${card} space-y-2`}>
-          <h2 className="font-semibold">How parents paid</h2>
+          <h2 className="text-base font-semibold">How parents paid</h2>
           <ul className="divide-y divide-neutral-100 text-sm">
             {byMethod.map((m) => (
               <li key={m.method} className="flex justify-between py-1.5">
@@ -187,7 +193,7 @@ export default async function FeesPage({
 
       {classes.length > 0 && total.expected > 0 && (
         <section className={`${card} space-y-2`}>
-          <h2 className="font-semibold">By class</h2>
+          <h2 className="text-base font-semibold">By class</h2>
           <ul className="divide-y divide-neutral-100 text-sm">
             {classes.map((cl) => {
               const pct = cl.expected > 0 ? Math.round((cl.received / cl.expected) * 100) : 0;
@@ -197,9 +203,7 @@ export default async function FeesPage({
                     <span className="font-medium">{cl.name}</span>
                     <span className="text-neutral-500">{pct}% paid</span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-neutral-100" role="presentation">
-                    <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.min(pct, 100)}%` }} />
-                  </div>
+                  <Progress percent={pct} label={`${cl.name} paid`} />
                   <p className="text-xs text-neutral-500">
                     {naira(cl.received)} of {naira(cl.expected)} · owing {naira(cl.outstanding)}
                   </p>
@@ -211,7 +215,7 @@ export default async function FeesPage({
       )}
 
       <section className={`${card} space-y-3`}>
-        <h2 className="font-semibold">{q ? "Search results" : "Who owes most"}</h2>
+        <h2 className="text-base font-semibold">{q ? "Search results" : "Who owes most"}</h2>
         <form method="get" className="flex gap-2">
           <input type="hidden" name="term" value={term.id} />
           <input name="q" defaultValue={q} placeholder="Find a student by name or admission no." aria-label="Find a student" className={input} />
@@ -242,7 +246,7 @@ export default async function FeesPage({
 
       {recent.length > 0 && (
         <section className={`${card} space-y-2`}>
-          <h2 className="font-semibold">Recent payments</h2>
+          <h2 className="text-base font-semibold">Recent payments</h2>
           <ul className="divide-y divide-neutral-100 text-sm">
             {recent.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2">
@@ -292,7 +296,7 @@ async function ParentFees({ userId, schoolId }: { userId: string; schoolId: stri
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Fees</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Fees</h1>
       {kids.length === 0 ? (
         <div className={`${card} text-sm text-neutral-600`}>No child is linked to your account yet. Please ask the school office.</div>
       ) : (

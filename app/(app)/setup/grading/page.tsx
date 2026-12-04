@@ -20,7 +20,7 @@ export default async function GradingPage() {
         <Link href="/setup" className="text-sm text-neutral-500 underline">
           ← Setup
         </Link>
-        <h1 className="mt-1 text-xl font-semibold">Grading</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Grading</h1>
         <p className="text-sm text-neutral-500">How scores are broken down and how grades are given.</p>
       </div>
 
@@ -37,7 +37,7 @@ export default async function GradingPage() {
 
       <section className={`${card} space-y-4`}>
         <div>
-          <h2 className="font-semibold">Assessments</h2>
+          <h2 className="text-base font-semibold">Assessments</h2>
           <p className="text-sm text-neutral-500">These columns appear when teachers enter scores.</p>
         </div>
         {components.length > 0 && (
@@ -75,7 +75,7 @@ export default async function GradingPage() {
 
       <section className={`${card} space-y-4`}>
         <div>
-          <h2 className="font-semibold">Grade scale</h2>
+          <h2 className="text-base font-semibold">Grade scale</h2>
           <p className="text-sm text-neutral-500">Based on a subject&apos;s total as a percentage.</p>
         </div>
         {bands.length > 0 && (

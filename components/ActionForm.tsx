@@ -58,7 +58,7 @@ export default function ActionForm({
             <h2 className="text-lg font-semibold">{reviewing.title}</h2>
             <div className="text-sm text-neutral-700">{reviewing.body}</div>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button type="button" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-neutral-100" onClick={() => setReviewing(null)}>
+              <button type="button" className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-neutral-100" onClick={() => setReviewing(null)}>
                 Go back and check
               </button>
               <button

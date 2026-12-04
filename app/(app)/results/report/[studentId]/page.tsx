@@ -52,7 +52,7 @@ export default async function ReportCardPage({
   if (held) {
     return (
       <div className={`${card} space-y-3`}>
-        <h1 className="text-xl font-semibold">{r.student.full_name}&apos;s report card is on hold</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{r.student.full_name}&apos;s report card is on hold</h1>
         <p className="text-sm text-neutral-600">The school releases report cards once the term&apos;s fees are cleared. You can pay online or see the school office.</p>
         <Link href={`/fees/student/${studentId}?term=${r.term.id}`} className={btnPrimary}>
           Go to fees
@@ -194,7 +194,7 @@ export default async function ReportCardPage({
 
       {canRemark && (
         <section className={`${card} space-y-3 print:hidden`}>
-          <h2 className="font-semibold">Remarks</h2>
+          <h2 className="text-base font-semibold">Remarks</h2>
           <ActionForm action={saveRemarks} className="space-y-3">
             <input type="hidden" name="student_id" value={r.student.id} />
             <input type="hidden" name="term_id" value={r.term.id} />

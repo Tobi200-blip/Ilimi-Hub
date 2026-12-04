@@ -50,7 +50,7 @@ export default async function AttendancePage({
   if (!data.selected) {
     return (
       <>
-        <h1 className="text-xl font-semibold">Attendance</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Attendance</h1>
         <div className={`${card} text-sm text-neutral-600`}>
           {isAdmin ? (
             <>
@@ -75,7 +75,7 @@ export default async function AttendancePage({
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold">Attendance</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Attendance</h1>
         <p className="text-sm text-neutral-500">
           {prettyDate(date)}
           {date === today ? " (today)" : ""}
@@ -116,7 +116,7 @@ export default async function AttendancePage({
 
       <section className={`${card} space-y-4`}>
         <div>
-          <h2 className="font-semibold">{selected.name}</h2>
+          <h2 className="text-base font-semibold">{selected.name}</h2>
           <p className="text-sm text-neutral-500">
             {students.length} active student{students.length === 1 ? "" : "s"}
             {taken ? " · register already taken, you can change it" : " · everyone starts as present"}

@@ -24,7 +24,7 @@ export default async function NotificationsPage() {
     <>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Alerts</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Alerts</h1>
           <p className="text-sm text-neutral-500">{unread > 0 ? `${unread} unread` : "You're all caught up."}</p>
         </div>
         {unread > 0 && (

@@ -75,7 +75,7 @@ export default async function ResultsPage({
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Results</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Results</h1>
           <p className="text-sm text-neutral-500">{term ? `${term.name}, ${term.session}` : "No current term set"}</p>
         </div>
         <Link href="/results/reports" className={btnSecondary}>
@@ -161,7 +161,7 @@ export default async function ResultsPage({
           {term && subject && components.length > 0 && (
             <section className={`${card} space-y-4`}>
               <div>
-                <h2 className="font-semibold">
+                <h2 className="text-base font-semibold">
                   {cls.name} · {subject.name}
                 </h2>
                 <p className="text-sm text-neutral-500">
@@ -240,7 +240,7 @@ async function ParentResults({ userId, schoolId }: { userId: string; schoolId: s
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Results</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Results</h1>
       {kids.length === 0 ? (
         <div className={`${card} text-sm text-neutral-600`}>No child is linked to your account yet. Please ask the school office.</div>
       ) : (

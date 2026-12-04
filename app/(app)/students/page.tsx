@@ -63,7 +63,7 @@ export default async function StudentsPage({
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold">Students</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Students</h1>
           <p className="text-sm text-neutral-500">{total} found</p>
         </div>
         {canEdit && (

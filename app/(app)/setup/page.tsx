@@ -50,7 +50,7 @@ export default async function SetupPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold">School setup</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">School setup</h1>
         <p className="text-sm text-neutral-500">
           Set these up once: the session and terms, your classes, and your subjects.
         </p>
@@ -74,7 +74,7 @@ export default async function SetupPage() {
 
       {/* SESSIONS AND TERMS */}
       <section className={`${card} space-y-4`}>
-        <h2 className="font-semibold">1. Sessions and terms</h2>
+        <h2 className="text-base font-semibold">1. Sessions and terms</h2>
 
         {!hasCurrentTerm && data.terms.length > 0 && (
           <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
@@ -172,7 +172,7 @@ export default async function SetupPage() {
 
       {/* CLASSES */}
       <section className={`${card} space-y-4`}>
-        <h2 className="font-semibold">2. Classes</h2>
+        <h2 className="text-base font-semibold">2. Classes</h2>
         {data.classes.length === 0 ? (
           <p className="text-sm text-neutral-500">No classes yet.</p>
         ) : (
@@ -206,7 +206,7 @@ export default async function SetupPage() {
 
       {/* SUBJECTS */}
       <section className={`${card} space-y-4`}>
-        <h2 className="font-semibold">3. Subjects</h2>
+        <h2 className="text-base font-semibold">3. Subjects</h2>
         {data.subjects.length === 0 ? (
           <p className="text-sm text-neutral-500">No subjects yet.</p>
         ) : (

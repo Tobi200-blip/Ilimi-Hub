@@ -34,12 +34,12 @@ export default async function StaffPage() {
   return (
     <>
       <div>
-        <h1 className="text-xl font-semibold">Staff</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Staff</h1>
         <p className="text-sm text-neutral-500">Add teachers and admins, and give them a login.</p>
       </div>
 
       <section className={`${card} space-y-4`}>
-        <h2 className="font-semibold">Add a staff member</h2>
+        <h2 className="text-base font-semibold">Add a staff member</h2>
         <ActionForm action={addStaff} resetOnSuccess className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className={label}>

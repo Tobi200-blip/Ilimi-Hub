@@ -17,7 +17,7 @@ export default function Guardians({ studentId, guardians }: { studentId: string;
   return (
     <section className={`${card} space-y-4`}>
       <div>
-        <h2 className="font-semibold">Parents and guardians</h2>
+        <h2 className="text-base font-semibold">Parents and guardians</h2>
         <p className="text-sm text-neutral-500">
           They get attendance, results and fee notifications on the phone number you enter. Add an email to give them a
           parent-portal login.
