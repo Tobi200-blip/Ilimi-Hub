@@ -245,14 +245,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <section className="grid grid-cols-2 gap-3" aria-label="Today at a glance">
             <Link href="/fees" className={`${tile} space-y-1`}>
               <p className="text-xs text-neutral-500">Overdue</p>
-              <p className={`font-[family-name:var(--font-heading)] text-lg font-semibold ${(data.fees?.overdueStudents ?? 0) > 0 ? "text-red-700" : "text-green-700"}`}>
+              <p className={`font-sans text-lg font-semibold ${(data.fees?.overdueStudents ?? 0) > 0 ? "text-red-700" : "text-green-700"}`}>
                 {data.fees?.overdueStudents ?? 0} {(data.fees?.overdueStudents ?? 0) === 1 ? "student" : "students"}
               </p>
               <p className="text-xs text-neutral-500">{data.fees && data.fees.overdueAmount > 0 ? `${nairaShort(data.fees.overdueAmount)} behind plan` : "Nobody behind plan"}</p>
             </Link>
             <Link href="/attendance" className={`${tile} space-y-1`}>
               <p className="text-xs text-neutral-500">Attendance today</p>
-              <p className="font-[family-name:var(--font-heading)] text-lg font-semibold text-brand-700">{attendancePct === null ? "Not taken" : `${attendancePct}%`}</p>
+              <p className="font-sans text-lg font-semibold text-brand-700">{attendancePct === null ? "Not taken" : `${attendancePct}%`}</p>
               <p className="text-xs text-neutral-500">{attendancePct === null ? `${data.totals.students} active students` : `${data.totals.absent} absent · ${data.totals.late} late`}</p>
             </Link>
           </section>

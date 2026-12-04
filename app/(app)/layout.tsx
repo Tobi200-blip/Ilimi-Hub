@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import { requireUser, type Role } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import NavLinks, { type NavIcon } from "@/components/NavLinks";
-import Logo from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 import SignOutButton from "@/components/SignOutButton";
-import { BRAND_NAME } from "@/lib/brand";
 
 function linksFor(role: Role, unread: number) {
   const links: { href: string; label: string; icon: NavIcon; badge?: number; more?: boolean }[] = [
@@ -57,10 +56,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <aside className="print:hidden border-b border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 md:mx-0 md:max-w-none md:flex-col md:items-start md:gap-4 md:p-5">
           <div className="flex min-w-0 flex-1 items-center gap-3 md:w-full md:flex-none">
-            <Logo size={36} />
             <div className="min-w-0">
-              <p className="truncate font-[family-name:var(--font-heading)] text-base font-semibold leading-tight">{BRAND_NAME}</p>
-              <p className="truncate text-xs text-neutral-500">
+              <Wordmark className="text-2xl" />
+              <p className="mt-1.5 truncate text-xs text-neutral-500">
                 {user.schoolName} · <span className="capitalize">{user.role}</span>
               </p>
             </div>

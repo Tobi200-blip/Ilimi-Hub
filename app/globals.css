@@ -19,6 +19,7 @@
 }
 
 html {
+  background: var(--background);
   -webkit-tap-highlight-color: transparent;
 }
 

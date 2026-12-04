@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import Logo from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 import { btnPrimary, card, input, label } from "@/lib/ui";
 import { BRAND_NAME } from "@/lib/brand";
 
@@ -31,9 +31,9 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-brand-50 to-white px-4 py-10">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <Logo size={64} />
+          <h1 className="sr-only">{BRAND_NAME}</h1>
+          <Wordmark className="text-5xl" />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{BRAND_NAME}</h1>
             <p className="text-sm text-neutral-600">Sign in to your school account</p>
           </div>
         </div>
