@@ -73,10 +73,10 @@ export default function NavLinks({ links }: { links: NavItem[] }) {
               aria-current={active ? "page" : undefined}
               className={`${tab} ${tone(active)} ${l.more ? "hidden md:flex" : ""}`}
             >
-              <span className="relative">
+              <span className={`relative flex h-7 w-14 items-center justify-center rounded-full md:h-auto md:w-auto md:bg-transparent ${active ? "bg-brand-50" : ""}`}>
                 <Icon name={l.icon} />
                 {l.badge ? (
-                  <span className="absolute -right-2 -top-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                  <span className="absolute right-1 top-0 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
                     {l.badge > 99 ? "99+" : l.badge}
                   </span>
                 ) : null}
@@ -93,11 +93,13 @@ export default function NavLinks({ links }: { links: NavItem[] }) {
             onClick={() => setOpenAt(sheetOpen ? null : pathname)}
             className={`${tab} ${tone(overflow.some((l) => isActive(l.href)))} md:hidden`}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="5" cy="12" r="1.8" />
-              <circle cx="12" cy="12" r="1.8" />
-              <circle cx="19" cy="12" r="1.8" />
-            </svg>
+            <span className={`flex h-7 w-14 items-center justify-center rounded-full ${overflow.some((l) => isActive(l.href)) ? "bg-brand-50" : ""}`}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.8" />
+                <circle cx="12" cy="12" r="1.8" />
+                <circle cx="19" cy="12" r="1.8" />
+              </svg>
+            </span>
             <span>More</span>
           </button>
         )}

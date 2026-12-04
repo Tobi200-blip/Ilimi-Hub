@@ -4,6 +4,7 @@ import { withTenant } from "@/lib/db";
 import NavLinks, { type NavIcon } from "@/components/NavLinks";
 import Logo from "@/components/Logo";
 import SignOutButton from "@/components/SignOutButton";
+import { BRAND_NAME } from "@/lib/brand";
 
 function linksFor(role: Role, unread: number) {
   const links: { href: string; label: string; icon: NavIcon; badge?: number; more?: boolean }[] = [
@@ -58,9 +59,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
           <div className="flex min-w-0 flex-1 items-center gap-3 md:w-full md:flex-none">
             <Logo size={36} />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{user.schoolName}</p>
-              <p className="truncate text-xs capitalize text-neutral-500">
-                {user.fullName} · {user.role}
+              <p className="truncate font-[family-name:var(--font-heading)] text-base font-semibold leading-tight">{BRAND_NAME}</p>
+              <p className="truncate text-xs text-neutral-500">
+                {user.schoolName} · <span className="capitalize">{user.role}</span>
               </p>
             </div>
           </div>
