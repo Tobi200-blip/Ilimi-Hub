@@ -226,7 +226,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <section className={`${hero} space-y-3`} aria-label="Fees collected this term">
               <p className="text-sm font-medium text-white/85">Collected so far</p>
               <p className="flex flex-wrap items-end gap-x-2 gap-y-0">
-                <span className="font-[family-name:var(--font-heading)] text-4xl font-semibold leading-tight">{nairaShort(data.fees.received)}</span>
+                <span className="text-4xl font-semibold leading-tight">{nairaShort(data.fees.received)}</span>
                 <span className="pb-1 text-sm text-white/85">of {nairaShort(data.fees.expected)}</span>
               </p>
               <Progress onDark percent={(data.fees.received / data.fees.expected) * 100} label="Fees collected" />
@@ -378,7 +378,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               {data.kid?.fee ? (
                 <section className={`${hero} space-y-3`} aria-label="Fees">
                   <p className="text-sm font-medium text-white/85">Fees balance · {data.term?.term}</p>
-                  <p className="font-[family-name:var(--font-heading)] text-4xl font-semibold leading-tight">{nairaClean(Math.max(data.kid.fee.balance, 0))}</p>
+                  <p className="text-4xl font-semibold leading-tight">{nairaClean(Math.max(data.kid.fee.balance, 0))}</p>
                   <Progress onDark percent={(data.kid.fee.paid / data.kid.fee.net) * 100} label="Fees paid" />
                   <p className="text-xs leading-5 text-white/85">
                     {nairaClean(data.kid.fee.paid)} paid of {nairaClean(data.kid.fee.net)}

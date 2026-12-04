@@ -8,7 +8,6 @@
   --color-brand-800: #0d1b34;
   --color-accent: #c9a227;
   --font-sans: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-heading: var(--font-playfair), Georgia, "Times New Roman", serif;
 }
 
 /* The app is designed light-only for now; stops phones in dark mode rendering light cards on a dark page. */
@@ -21,12 +20,6 @@
 html {
   background: var(--background);
   -webkit-tap-highlight-color: transparent;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-heading);
 }
 
 body {

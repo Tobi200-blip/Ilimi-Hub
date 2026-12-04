@@ -14,7 +14,7 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 export function Wordmark({ className = "text-2xl", onDark = false }: { className?: string; onDark?: boolean }) {
   return (
     <span className={`inline-flex flex-col leading-none ${className}`} aria-label={BRAND_NAME}>
-      <span className={`font-[family-name:var(--font-heading)] font-semibold tracking-tight ${onDark ? "text-white" : "text-brand-700"}`}>
+      <span className={`font-[family-name:var(--font-playfair)] font-semibold tracking-tight ${onDark ? "text-white" : "text-brand-700"}`}>
         Omowe<span className="text-accent">X</span>
       </span>
       <span className="mt-1 h-[2px] w-full rounded-full bg-accent" />
