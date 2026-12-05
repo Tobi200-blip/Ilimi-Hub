@@ -195,19 +195,21 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <div>
-        {isParent ? (
-          <>
-            <p className="text-sm text-neutral-500">{greeting()},</p>
-            <h1 className="text-3xl font-semibold leading-tight">{user.fullName}</h1>
-          </>
-        ) : (
-          <>
-            <p className="text-sm text-neutral-500">{isAdmin ? "Fees this term · " : ""}{termLine}</p>
-            <h1 className="text-3xl font-semibold leading-tight">{isAdmin ? "Dashboard" : `${greeting()}, ${user.fullName}`}</h1>
-          </>
-        )}
-      </div>
+      {!isAdmin && (
+        <div>
+          {isParent ? (
+            <>
+              <p className="text-sm text-neutral-500">{greeting()},</p>
+              <h1 className="text-3xl font-semibold leading-tight">{user.fullName}</h1>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-neutral-500">{termLine}</p>
+              <h1 className="text-3xl font-semibold leading-tight">{`${greeting()}, ${user.fullName}`}</h1>
+            </>
+          )}
+        </div>
+      )}
 
       <InstallPrompt />
 
