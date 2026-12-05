@@ -61,7 +61,7 @@ export default async function ReportCardPage({
 
   const canRemark = isAdmin || isFormTeacher;
   const maxTotal = r.components.reduce((sum, item) => sum + item.max, 0);
-  const schoolInitials = user.schoolName.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const schoolInitials = user.schoolName.trim().split(//\s+//).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const attendanceTotal = r.attendance ? r.attendance.present + r.attendance.absent + r.attendance.late : null;
 
   return (
