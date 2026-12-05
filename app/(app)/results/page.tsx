@@ -200,7 +200,7 @@ export default async function ResultsPage({
                 <span className="font-semibold text-[#17243b]">Score entry progress</span>
                 <span className="text-[#718096]">{done} of {rows.length} complete</span>
               </div>
-              <Progress percent={rows.length > 0 ? (done / rows.length) * 100 : 0} />
+              <Progress percent={rows.length > 0 ? (done / rows.length) * 100 : 0} label="Scores entered" />
             </div>
             {rows.length === 0 ? (
               <p className="rounded-lg bg-[#f6f5f0] p-4 text-sm text-[#718096]">No active students in this class yet.</p>
