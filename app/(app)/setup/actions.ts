@@ -182,3 +182,31 @@ export async function deleteSubject(_: FormState, fd: FormData): Promise<FormSta
   revalidatePath("/setup");
   return {};
 }
+
+
+export async function saveAdmissionSettings(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser("proprietor", "admin");
+  const prefix = str(fd, "prefix").trim().toUpperCase();
+  const separator = str(fd, "separator");
+  const includeYear = fd.get("include_year") === "on";
+  const padding = Number.parseInt(str(fd, "padding"), 10);
+  if (!/^[A-Z0-9]{1,12}$/.test(prefix)) return { error: "Use 1–12 letters or numbers for the prefix." };
+  if (!["-", "/", ""].includes(separator)) return { error: "Choose a supported separator." };
+  if (!Number.isInteger(padding) || padding < 2 || padding > 8) return { error: "Number length must be between 2 and 8 digits." };
+  try {
+    await withTenant(user.schoolId, async (c) => {
+      await c.query(
+        `insert into school_admission_settings (school_id, prefix, separator, include_year, padding)
+         values ($1, $2, $3, $4, $5)
+         on conflict (school_id) do update set prefix = excluded.prefix, separator = excluded.separator,
+           include_year = excluded.include_year, padding = excluded.padding, updated_at = now()`,
+        [user.schoolId, prefix, separator, includeYear, padding]
+      );
+    });
+  } catch (e) {
+    return { error: dbError(e) };
+  }
+  revalidatePath("/setup");
+  revalidatePath("/students");
+  return { message: "Admission number format saved. Existing student numbers will not change." };
+}
