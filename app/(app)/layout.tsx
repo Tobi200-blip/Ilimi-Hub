@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { requireUser, type Role } from "@/lib/session";
 import { withTenant } from "@/lib/db";
-import NavLinks, { type NavIcon } from "@/components/NavLinks";\nimport AdminNavigation from "@/components/AdminNavigation";\nimport Link from "next/link";
+import NavLinks, { type NavIcon } from "@/components/NavLinks";
+import AdminNavigation from "@/components/AdminNavigation";\nimport Link from "next/link";
 import { Wordmark } from "@/components/Logo";
 import SignOutButton from "@/components/SignOutButton";
 
