@@ -1,3 +1,4 @@
+import { ToastHost } from "@/components/Toast";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import ServiceWorker from "@/components/ServiceWorker";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         {children}
+        <ToastHost />
         <ServiceWorker />
       </body>
     </html>

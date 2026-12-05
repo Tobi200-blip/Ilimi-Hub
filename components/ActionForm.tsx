@@ -1,7 +1,7 @@
 "use client";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormState } from "@/lib/form";
-import Toast, { type ToastData } from "@/components/Toast";
+import { showToast } from "@/components/Toast";
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
 
@@ -26,15 +26,17 @@ export default function ActionForm({
   review?: (fd: FormData) => { title: string; body: React.ReactNode; confirmLabel?: string } | null;
   resetOnSuccess?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(action, {} as FormState);
+  // One toast per server response. It is raised as soon as the response arrives (before React updates the page),
+  // and shown by the ToastHost in the root layout, so it still appears when this form disappears,
+  // for example a list row that has just been removed.
+  const [state, formAction, pending] = useActionState(async (prev: FormState, fd: FormData) => {
+    const r = await action(prev, fd);
+    if (r.error) showToast("error", r.error);
+    else if (r.message) showToast("success", r.message);
+    return r;
+  }, {} as FormState);
   const ref = useRef<HTMLFormElement>(null);
   const [reviewing, setReviewing] = useState<{ fd: FormData; title: string; body: React.ReactNode; confirmLabel?: string } | null>(null);
-
-  // One toast per server response; closing it marks that response as dismissed.
-  const [submits, setSubmits] = useState(0);
-  const [dismissed, setDismissed] = useState<FormState | null>(null);
-  const toast: ToastData | null =
-    dismissed === state ? null : state.error ? { id: submits, kind: "error", text: state.error } : state.message ? { id: submits, kind: "success", text: state.message } : null;
 
   useEffect(() => {
     if (resetOnSuccess && state.message) ref.current?.reset();
@@ -53,7 +55,6 @@ export default function ActionForm({
           setReviewing({ fd, ...r });
           return;
         }
-        setSubmits((n) => n + 1);
         startTransition(() => formAction(fd));
       }}
     >
@@ -76,8 +77,7 @@ export default function ActionForm({
                 onClick={() => {
                   const fd = reviewing.fd;
                   setReviewing(null);
-                  setSubmits((n) => n + 1);
-                  startTransition(() => formAction(fd));
+                            startTransition(() => formAction(fd));
                 }}
               >
                 {reviewing.confirmLabel ?? "Confirm"}
@@ -93,7 +93,6 @@ export default function ActionForm({
           ))}
         </ul>
       )}
-      {toast && <Toast key={toast.id} toast={toast} onClose={() => setDismissed(state)} />}
     </form>
   );
 }

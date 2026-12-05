@@ -18,6 +18,7 @@ function linksFor(role: Role, unread: number) {
     links.push({ href: "/students", label: "Students", icon: "students", more: role !== "teacher" });
     links.push({ href: "/attendance", label: "Attendance", icon: "attendance" });
     links.push({ href: "/results", label: "Results", icon: "results" });
+    links.push({ href: "/calendar", label: "Calendar", icon: "calendar", more: true });
   }
   if (role === "proprietor" || role === "admin") {
     links.push({ href: "/fees", label: "Fees", icon: "fees" });
