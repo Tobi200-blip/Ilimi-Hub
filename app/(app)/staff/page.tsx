@@ -1,8 +1,9 @@
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import ActionForm from "@/components/ActionForm";
-import { badge, btnPrimary, btnSmall, btnDanger, card, input, label } from "@/lib/ui";
-import { addStaff, giveLogin, resetPassword, setActive } from "./actions";
+import { badge, btnPrimary, btnSmall, btnDanger, card } from "@/lib/ui";
+import Link from "next/link";
+import { giveLogin, resetPassword, setActive } from "./actions";
 
 type Row = {
   id: string;
@@ -38,41 +39,9 @@ export default async function StaffPage() {
         <p className="text-sm text-neutral-500">Add teachers and admins, and give them a login.</p>
       </div>
 
-      <section className={`${card} space-y-4`}>
-        <h2 className="text-base font-semibold">Add a staff member</h2>
-        <ActionForm action={addStaff} resetOnSuccess className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className={label}>
-              Full name
-              <input name="full_name" required maxLength={120} className={`${input} mt-1`} />
-            </label>
-            <label className={label}>
-              Role
-              <select name="role" className={`${input} mt-1`} defaultValue="teacher">
-                <option value="teacher">Teacher</option>
-                {user.role === "proprietor" && <option value="admin">Admin</option>}
-              </select>
-            </label>
-            <label className={label}>
-              Phone (optional)
-              <input name="phone" type="tel" inputMode="tel" placeholder="0801 234 5678" className={`${input} mt-1`} />
-            </label>
-            <label className={label}>
-              Email (creates their login)
-              <input name="email" type="email" placeholder="Leave empty for no login yet" className={`${input} mt-1`} />
-            </label>
-            <label className={label}>
-              Staff number (optional)
-              <input name="staff_no" maxLength={40} className={`${input} mt-1`} />
-            </label>
-            <label className={label}>
-              Position (optional)
-              <input name="position" maxLength={80} placeholder="Mathematics teacher" className={`${input} mt-1`} />
-            </label>
-          </div>
-          <button className={btnPrimary}>Add staff member</button>
-        </ActionForm>
-      </section>
+      <div className="flex justify-end">
+        <Link href="/staff/new" className={btnPrimary}>Add staff member</Link>
+      </div>
 
       <section className="space-y-3">
         {staff.map((s) => {
