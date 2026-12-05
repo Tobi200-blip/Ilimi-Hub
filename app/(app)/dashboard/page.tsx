@@ -221,107 +221,107 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       {isAdmin && (
-        <>
+        <section className="space-y-5">
+          <div className="space-y-1">
+            <h1 className="text-[26px] font-bold leading-tight tracking-[-.6px] text-[#17243b] sm:text-[29px]">{greeting()}, {user.fullName.split(" ")[0]} 👋</h1>
+            <p className="text-[12px] text-[#718096]">Here’s what’s happening at your school today.</p>
+          </div>
+
           {data.fees && data.fees.expected > 0 ? (
-            <section className={`${hero} space-y-3`} aria-label="Fees collected this term">
-              <p className="text-sm font-medium text-white/85">Collected so far</p>
-              <p className="flex flex-wrap items-end gap-x-2 gap-y-0">
-                <span className="text-4xl font-semibold leading-tight">{nairaShort(data.fees.received)}</span>
-                <span className="pb-1 text-sm text-white/85">of {nairaShort(data.fees.expected)}</span>
-              </p>
-              <Progress onDark percent={(data.fees.received / data.fees.expected) * 100} label="Fees collected" />
-              <p className="text-xs text-white/85">
-                {Math.round((data.fees.received / data.fees.expected) * 100)}% collected · {data.fees.cleared} of {data.fees.billed} students fully paid
-              </p>
+            <section aria-label="Term fee collection" className="grid gap-5 rounded-[16px] bg-[#14284b] px-5 py-5 text-white md:min-h-[144px] md:grid-cols-[minmax(240px,360px)_1fr] md:items-center md:gap-10 md:px-[26px]">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold tracking-wide text-[#e9dcae]">TERM FEE COLLECTION</p>
+                <p className="text-[29px] font-bold leading-tight sm:text-[32px]">{nairaShort(data.fees.received)}</p>
+                <p className="text-[12px] text-[#e3e9f2]">of {nairaShort(data.fees.expected)} expected</p>
+              </div>
+              <div className="space-y-2">
+                <p className="text-[21px] font-bold">{Math.round((data.fees.received / data.fees.expected) * 100)}%</p>
+                <div className="h-[10px] overflow-hidden rounded-full bg-[#496080]">
+                  <div className="h-full rounded-full bg-[#c9a227]" style={{ width: `${Math.min(100, (data.fees.received / data.fees.expected) * 100)}%` }} />
+                </div>
+                <p className="text-[11px] text-[#e3e9f2]">{data.fees.billed.toLocaleString()} students billed · {data.fees.cleared.toLocaleString()} fully paid</p>
+              </div>
             </section>
           ) : (
-            <Link href="/fees/setup" className={`${hero} block space-y-1`}>
-              <p className="text-sm font-medium text-white/85">Fees this term</p>
-              <p className="text-lg font-semibold">Set up this term&apos;s fees</p>
-              <p className="text-xs text-white/85">Add fee items and you will see collection here.</p>
+            <Link href="/fees/setup" className="block rounded-[16px] bg-[#14284b] px-6 py-5 text-white">
+              <p className="text-[10px] font-bold tracking-wide text-[#e9dcae]">TERM FEE COLLECTION</p>
+              <p className="mt-2 text-xl font-bold">Set up this term’s fees</p>
+              <p className="mt-1 text-xs text-[#e3e9f2]">Add fee items to see collection progress here.</p>
             </Link>
           )}
 
-          <section className="grid grid-cols-2 gap-3" aria-label="Today at a glance">
-            <Link href="/fees" className={`${tile} space-y-1`}>
-              <p className="text-xs text-neutral-500">Overdue</p>
-              <p className={`font-sans text-lg font-semibold ${(data.fees?.overdueStudents ?? 0) > 0 ? "text-red-700" : "text-green-700"}`}>
-                {data.fees?.overdueStudents ?? 0} {(data.fees?.overdueStudents ?? 0) === 1 ? "student" : "students"}
-              </p>
-              <p className="text-xs text-neutral-500">{data.fees && data.fees.overdueAmount > 0 ? `${nairaShort(data.fees.overdueAmount)} behind plan` : "Nobody behind plan"}</p>
+          <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="School metrics">
+            <Link href="/students" className="min-h-[124px] rounded-[14px] border border-[#e5e9f0] bg-white px-4 py-4 transition hover:shadow-sm">
+              <p className="text-[10px] font-semibold tracking-wide text-[#718096]">ENROLLED STUDENTS</p>
+              <p className="mt-2 text-[27px] font-bold text-[#17243b]">{data.totals.students.toLocaleString()}</p>
+              <p className="mt-2 text-[11px] font-medium text-[#2e7d62]">↑ Student records</p>
             </Link>
-            <Link href="/attendance" className={`${tile} space-y-1`}>
-              <p className="text-xs text-neutral-500">Attendance today</p>
-              <p className="font-sans text-lg font-semibold text-brand-700">{attendancePct === null ? "Not taken" : `${attendancePct}%`}</p>
-              <p className="text-xs text-neutral-500">{attendancePct === null ? `${data.totals.students} active students` : `${data.totals.absent} absent · ${data.totals.late} late`}</p>
+            <Link href="/attendance" className="min-h-[124px] rounded-[14px] border border-[#e5e9f0] bg-[#e8f4ee] px-4 py-4 transition hover:shadow-sm">
+              <p className="text-[10px] font-semibold tracking-wide text-[#718096]">ATTENDANCE RATE</p>
+              <p className="mt-2 text-[27px] font-bold text-[#17243b]">{attendancePct === null ? "—" : `${attendancePct}%`}</p>
+              <p className="mt-2 text-[11px] font-medium text-[#2e7d62]">{marked ? "Today’s recorded attendance" : "No register submitted yet"}</p>
+            </Link>
+            <Link href="/fees" className="min-h-[124px] rounded-[14px] border border-[#e5e9f0] bg-[#f7eed6] px-4 py-4 transition hover:shadow-sm">
+              <p className="text-[10px] font-semibold tracking-wide text-[#718096]">FEES OVERDUE</p>
+              <p className="mt-2 text-[27px] font-bold text-[#17243b]">{data.fees ? nairaShort(data.fees.overdueAmount) : "—"}</p>
+              <p className="mt-2 text-[11px] font-medium text-[#b94a48]">{data.fees ? `${data.fees.overdueStudents} students need attention` : "Set up term fees"}</p>
+            </Link>
+            <Link href="/fees" className="min-h-[124px] rounded-[14px] border border-[#e5e9f0] bg-[#eaf2fb] px-4 py-4 transition hover:shadow-sm">
+              <p className="text-[10px] font-semibold tracking-wide text-[#718096]">FEES COLLECTED</p>
+              <p className="mt-2 text-[27px] font-bold text-[#17243b]">{data.fees ? nairaShort(data.fees.received) : "—"}</p>
+              <p className="mt-2 text-[11px] font-medium text-[#315b94]">{data.fees && data.fees.expected > 0 ? `${Math.round((data.fees.received / data.fees.expected) * 100)}% of target` : "No collection data yet"}</p>
             </Link>
           </section>
 
-          {isSchoolDay && unmarked.length > 0 && (
-            <section className={`${card} space-y-3`}>
-              <h2 className="text-base font-semibold">Registers not taken yet today</h2>
-              <ul className="space-y-2">
-                {unmarked.map((c) => (
-                  <li key={c.id} className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 truncate">
-                      {c.name} <span className="text-sm text-neutral-500">({c.total} {c.total === 1 ? "student" : "students"})</span>
-                    </span>
-                    <Link href={`/attendance?class=${c.id}`} className={btnSecondary}>
-                      Take register
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <section className="grid gap-4 xl:grid-cols-2">
+            <div className="min-h-[205px] rounded-[14px] border border-[#e5e9f0] bg-white p-4">
+              <h2 className="text-[17px] font-bold text-[#17243b]">Attendance overview</h2>
+              <p className="mt-1 text-[11px] text-[#718096]">Today’s register across all classes</p>
+              <p className="mt-4 text-[23px] font-bold text-[#2e7d62]">{attendancePct === null ? "Not recorded" : `${attendancePct}%  Present`}</p>
+              <div className="mt-3 flex h-[12px] overflow-hidden rounded-full bg-[#e8f4ee]" aria-label="Attendance distribution">
+                {marked > 0 ? <>
+                  <span className="bg-[#2e7d62]" style={{ width: `${(data.totals.present / marked) * 100}%` }} />
+                  <span className="bg-[#d8b34c]" style={{ width: `${(data.totals.late / marked) * 100}%` }} />
+                  <span className="bg-[#c96a63]" style={{ width: `${(data.totals.absent / marked) * 100}%` }} />
+                </> : null}
+              </div>
+              <p className="mt-3 text-[11px] text-[#718096]">{data.totals.present.toLocaleString()} present · {data.totals.absent.toLocaleString()} absent · {data.totals.late.toLocaleString()} late</p>
+              {isSchoolDay && unmarked.length > 0 && (
+                <div className="mt-4 border-t border-[#e5e9f0] pt-3">
+                  <p className="text-[10px] font-bold text-[#b94a48]">REGISTERS NOT TAKEN</p>
+                  <p className="mt-1 text-[11px] text-[#718096]">{unmarked.map((item) => item.name).join(" · ")}</p>
+                </div>
+              )}
+            </div>
 
-          {data.byClass.length > 0 && (
-            <section className={`${card} space-y-3`}>
-              <h2 className="text-base font-semibold">Collection by class</h2>
-              <ul className="space-y-3">
-                {data.byClass.map((k) => {
-                  const pct = Math.round((k.paid / k.net) * 100);
-                  return (
-                    <li key={k.name} className="space-y-1.5">
-                      <div className="flex justify-between text-sm">
-                        <span className="font-medium">{k.name}</span>
-                        <span className="text-neutral-500">{pct}%</span>
-                      </div>
-                      <Progress percent={pct} label={`${k.name} collection`} />
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
+            <div className="min-h-[205px] rounded-[14px] border border-[#e5e9f0] bg-white p-4">
+              <h2 className="mb-3 text-[10px] font-bold tracking-wide text-[#718096]">QUICK ACTIONS</h2>
+              <div className="divide-y divide-[#e5e9f0]">
+                <Link href="/students" className="flex items-center gap-3 py-3 text-[13px] font-semibold text-[#14284b] hover:text-[#9a7920]"><span className="text-[16px]">＋</span>Add new student <span className="ml-auto">→</span></Link>
+                <Link href="/attendance" className="flex items-center gap-3 py-3 text-[13px] font-semibold text-[#14284b] hover:text-[#9a7920]"><span className="text-[16px]">◷</span>Take attendance <span className="ml-auto">→</span></Link>
+                <Link href="/results" className="flex items-center gap-3 py-3 text-[13px] font-semibold text-[#14284b] hover:text-[#9a7920]"><span className="text-[16px]">▤</span>Enter examination scores <span className="ml-auto">→</span></Link>
+                <Link href="/fees" className="flex items-center gap-3 py-3 text-[13px] font-semibold text-[#14284b] hover:text-[#9a7920]"><span className="text-[16px]">₦</span>Record a payment <span className="ml-auto">→</span></Link>
+              </div>
+            </div>
+          </section>
 
           {data.recent.length > 0 && (
-            <section className={`${card} space-y-3`}>
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-base font-semibold">Recent payments</h2>
-                <Link href="/fees" className="text-xs font-medium text-brand-700 underline">
-                  All fees
-                </Link>
+            <section className="rounded-[14px] border border-[#e5e9f0] bg-white p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-[15px] font-bold text-[#17243b]">Recent payments</h2>
+                <Link href="/fees" className="text-xs font-semibold text-[#315b94]">View all →</Link>
               </div>
-              <ul className="space-y-2 text-sm">
-                {data.recent.map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 truncate">
-                      {r.student}
-                      {r.class_name ? ` · ${r.class_name}` : ""}
-                    </span>
-                    <span className="shrink-0 font-semibold">{nairaClean(r.amount)}</span>
+              <ul className="divide-y divide-[#e5e9f0]">
+                {data.recent.map((payment) => (
+                  <li key={payment.id} className="flex items-center justify-between gap-3 py-2.5 text-[12px]">
+                    <span className="min-w-0 truncate text-[#34445d]">{payment.student}{payment.class_name ? ` · ${payment.class_name}` : ""}</span>
+                    <span className="shrink-0 font-bold text-[#14284b]">{nairaShort(payment.amount)}</span>
                   </li>
                 ))}
               </ul>
             </section>
           )}
-
-          <Link href="/billing" className={`${card} flex items-center justify-between gap-3 hover:bg-neutral-50`}>
-            <span className="text-sm text-neutral-600">Message balance</span>
-            <span className="font-semibold">{naira(data.balance)}</span>
-          </Link>
-        </>
+        </section>
       )}
 
       {isTeacher && (
