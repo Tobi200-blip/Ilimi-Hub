@@ -21,19 +21,24 @@ type Fields = {
 
 async function nextAdmissionNumber(c: PoolClient, schoolId: string): Promise<string> {
   await c.query("insert into school_admission_settings (school_id) values ($1) on conflict (school_id) do nothing", [schoolId]);
-  const r = await c.query<{prefix:string; separator:string; include_year:boolean; padding:number; allocated_number:string}>(
-    `update school_admission_settings
-     set next_number = case when include_year and sequence_year <> extract(year from current_date)::integer then 2 else next_number + 1 end,
-         sequence_year = extract(year from current_date)::integer, updated_at = now()
-     where school_id = $1
-     returning prefix, separator, include_year, padding, (next_number - 1)::text as allocated_number`,
-    [schoolId]
-  );
-  const setting = r.rows[0];
-  if (!setting) throw new Error("Admission number settings are unavailable.");
-  const serial = setting.allocated_number.padStart(setting.padding, "0");
-  const parts = setting.include_year ? [setting.prefix, String(new Date().getFullYear()), serial] : [setting.prefix, serial];
-  return parts.join(setting.separator);
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const r = await c.query<{prefix:string; separator:string; include_year:boolean; padding:number; allocated_number:string}>(
+      `update school_admission_settings
+       set next_number = case when include_year and sequence_year <> extract(year from current_date)::integer then 2 else next_number + 1 end,
+           sequence_year = extract(year from current_date)::integer, updated_at = now()
+       where school_id = $1
+       returning prefix, separator, include_year, padding, (next_number - 1)::text as allocated_number`,
+      [schoolId]
+    );
+    const setting = r.rows[0];
+    if (!setting) throw new Error("Admission number settings are unavailable.");
+    const serial = setting.allocated_number.padStart(setting.padding, "0");
+    const parts = setting.include_year ? [setting.prefix, String(new Date().getFullYear()), serial] : [setting.prefix, serial];
+    const candidate = parts.join(setting.separator);
+    const exists = await c.query("select 1 from students where school_id = $1 and admission_no = $2", [schoolId, candidate]);
+    if (exists.rowCount === 0) return candidate;
+  }
+  throw new Error("Could not generate a unique admission number. Review the school's admission number settings.");
 }
 
 function readStudent(fd: FormData, allowGeneratedAdmission = false): { fields?: Fields; error?: string } {
