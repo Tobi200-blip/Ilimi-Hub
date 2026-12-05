@@ -1,10 +1,21 @@
 import { Pool, PoolClient } from "pg";
 
+// Neon requires encrypted database connections. Enforce TLS even if the
+// DATABASE_URL configured in a deployment is missing sslmode=require.
+const databaseUrl = process.env.DATABASE_URL;
+const secureDatabaseUrl = databaseUrl
+  ? (() => {
+      const url = new URL(databaseUrl);
+      url.searchParams.set("sslmode", "require");
+      return url.toString();
+    })()
+  : undefined;
+
 // Reuse one pool across hot reloads in dev so we don't exhaust connections.
 const g = globalThis as unknown as { pgPool?: Pool };
 
 export const pool =
-  g.pgPool ?? new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+  g.pgPool ?? new Pool({ connectionString: secureDatabaseUrl, max: 5 });
 
 if (process.env.NODE_ENV !== "production") g.pgPool = pool;
 
