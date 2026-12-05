@@ -233,8 +233,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <section aria-label="Term fee collection" className="grid gap-5 rounded-[16px] bg-[#14284b] px-5 py-5 text-white md:min-h-[144px] md:grid-cols-[minmax(240px,360px)_1fr] md:items-center md:gap-10 md:px-[26px]">
               <div className="space-y-1">
                 <p className="text-[10px] font-bold tracking-wide text-[#e9dcae]">TERM FEE COLLECTION</p>
-                <p className="text-[29px] font-bold leading-tight sm:text-[32px]">{nairaShort(data.fees.received)}</p>
-                <p className="text-[12px] text-[#e3e9f2]">of {nairaShort(data.fees.expected)} expected</p>
+                <p className="text-[29px] font-bold leading-tight sm:text-[32px]">{nairaClean(data.fees.received)}</p>
+                <p className="text-[12px] text-[#e3e9f2]">of {nairaClean(data.fees.expected)} expected</p>
               </div>
               <div className="space-y-2">
                 <p className="text-[21px] font-bold">{Math.round((data.fees.received / data.fees.expected) * 100)}%</p>
