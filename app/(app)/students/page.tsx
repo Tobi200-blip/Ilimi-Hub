@@ -30,13 +30,16 @@ export default async function StudentsPage({
   const classId = UUID_RE.test(classParam) ? classParam : null;
   const page = Math.max(1, Number.parseInt(first(sp.page), 10) || 1);
   const canEdit = user.role === "proprietor" || user.role === "admin";
+  const teacherId = user.role === "teacher" ? user.userId : null;
 
   // Escape LIKE wildcards so a search for "50%" matches literally.
   const pattern = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
 
   const { rows, total, classes, active, cards } = await withTenant(user.schoolId, async (c) => {
     const where = `where ($1::text is null or s.full_name ilike $1 or s.admission_no ilike $1)
-                     and ($2::uuid is null or s.class_id = $2)`;
+                     and ($2::uuid is null or s.class_id = $2)
+                     and ($4::uuid is null or exists (select 1 from classes tc where tc.id = s.class_id and tc.teacher_id = $4)
+                       or exists (select 1 from class_subjects cs where cs.class_id = s.class_id and cs.teacher_id = $4))`;
     const list = await c.query<Row>(
       `select s.id, s.admission_no, s.full_name, s.status, c.name as class_name,
               coalesce((select b.balance from fee_balances b join terms t on t.id = b.term_id and t.school_id = b.school_id
@@ -45,14 +48,14 @@ export default async function StudentsPage({
        ${where}
        order by s.full_name, s.admission_no
        limit ${PAGE_SIZE} offset $3`,
-      [pattern, classId, (page - 1) * PAGE_SIZE]
+      [pattern, classId, (page - 1) * PAGE_SIZE, teacherId]
     );
     const count = await c.query<{ n: number }>(
       `select count(*)::int as n from students s ${where}`,
-      [pattern, classId]
+      [pattern, classId, teacherId]
     );
-    const cl = await c.query<{ id: string; name: string }>("select id, name from classes order by name");
-    const active = (await c.query<{ n: number }>("select count(*)::int as n from students where status = 'active'")).rows[0].n;
+    const cl = await c.query<{ id: string; name: string }>(`select id, name from classes where $1::uuid is null or teacher_id = $1 or exists (select 1 from class_subjects cs where cs.class_id = classes.id and cs.teacher_id = $1) order by name`, [teacherId]);
+    const active = (await c.query<{ n: number }>(`select count(*)::int as n from students s where s.status = 'active' and ($1::uuid is null or exists (select 1 from classes tc where tc.id = s.class_id and tc.teacher_id = $1) or exists (select 1 from class_subjects cs where cs.class_id = s.class_id and cs.teacher_id = $1))`, [teacherId])).rows[0].n;
     const cards = (
       await c.query<ClassCard>(
         `select cl.id, cl.name, count(distinct s.id)::int as students,
@@ -60,8 +63,8 @@ export default async function StudentsPage({
          from classes cl
          left join students s on s.class_id = cl.id and s.school_id = cl.school_id and s.status = 'active'
          left join student_attendance a on a.student_id = s.id and a.school_id = s.school_id and a.date >= $1
-         group by cl.id, cl.name order by cl.name`,
-        [addDays(lagosToday(), -30)]
+         group by cl.id, cl.name having $2::uuid is null or cl.teacher_id = $2 or exists (select 1 from class_subjects cs where cs.class_id = cl.id and cs.teacher_id = $2) order by cl.name`,
+        [addDays(lagosToday(), -30), teacherId]
       )
     ).rows;
     return { rows: list.rows, total: count.rows[0].n, classes: cl.rows, active, cards };
@@ -131,7 +134,7 @@ export default async function StudentsPage({
       <form method="get" className="flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Search name or admission no." className={`${input} min-w-0 flex-1`} />
         <select name="class" defaultValue={classId ?? ""} className={`${input} w-auto`}>
-          <option value="">All classes</option>
+          <option value="">{user.role === "teacher" ? "All my assigned classes" : "All classes"}</option>
           {classes.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
