@@ -51,7 +51,7 @@ export default async function StudentsPage({
       [pattern, classId, (page - 1) * PAGE_SIZE, teacherId]
     );
     const count = await c.query<{ n: number }>(
-      `select count(*)::int as n from students s ${where.replace("$4", "$3")}`,
+      `select count(*)::int as n from students s ${where.replaceAll("$4", "$3")}`,
       [pattern, classId, teacherId]
     );
     const cl = await c.query<{ id: string; name: string }>(`select id, name from classes where $1::uuid is null or teacher_id = $1 or exists (select 1 from class_subjects cs where cs.class_id = classes.id and cs.teacher_id = $1) order by name`, [teacherId]);
