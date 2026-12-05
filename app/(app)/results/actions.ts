@@ -17,11 +17,15 @@ export async function saveScores(_: FormState, fd: FormData): Promise<FormState>
   const isAdmin = user.role !== "teacher";
   const classId = str(fd, "class_id");
   const subjectId = str(fd, "subject_id");
+  const requestedTermId = str(fd, "term_id");
   if (!UUID_RE.test(classId) || !UUID_RE.test(subjectId)) return { error: "Class or subject not found." };
+  if (requestedTermId && !UUID_RE.test(requestedTermId)) return { error: "Academic term not found." };
 
   try {
     const result = await withTenant(user.schoolId, async (c) => {
-      const term = (await c.query<{ id: string; name: string }>("select id, name from terms where is_current")).rows[0];
+      const term = requestedTermId
+        ? (await c.query<{ id: string; name: string }>("select id, name from terms where id = $1", [requestedTermId])).rows[0]
+        : (await c.query<{ id: string; name: string }>("select id, name from terms where is_current")).rows[0];
       if (!term) return { error: "There is no current term. Ask your admin to set one under Setup." };
 
       const cs = await c.query<{ subject: string }>(
