@@ -32,3 +32,45 @@ body {
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+
+/* A4 report-card print layout */
+.report-card-sheet {
+  box-sizing: border-box;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #17243b !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report-card-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .report-card-sheet section,
+  .report-card-sheet tr,
+  .report-card-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report-card-sheet table {
+    font-size: 9pt;
+  }
+}
