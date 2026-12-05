@@ -49,9 +49,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
     }).format(new Date());
     return (
       <div className="min-h-screen bg-[#f6f5f0] text-[#17243b] md:flex print:block">
-        <AdminNavigation schoolName={user.schoolName} initials={user.schoolName.split(/\\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase()} />
+        <div className="print:hidden"><AdminNavigation schoolName={user.schoolName} initials={user.schoolName.split(/\\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase()} /></div>
         <div className="min-w-0 flex-1">
-          <header className="flex min-h-[76px] items-center justify-between gap-3 border-b border-[#e5e9f0] bg-[#f6f5f0] px-4 pl-[58px] md:px-[34px]">
+          <header className="print:hidden flex min-h-[76px] items-center justify-between gap-3 border-b border-[#e5e9f0] bg-[#f6f5f0] px-4 pl-[58px] md:px-[34px]">
             <div className="min-w-0 md:hidden">
               <Link href="/dashboard" className="text-[19px] font-bold tracking-[-.5px] text-[#14284b]">OMOWEX</Link>
               <p className="truncate text-[10px] text-[#718096]">{user.schoolName}</p>
@@ -74,7 +74,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen md:flex print:block">
-      <NavLinks links={linksFor(user.role, unread)} />
+      <div className="print:hidden"><NavLinks links={linksFor(user.role, unread)} /></div>
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 pb-8 pl-[58px] pt-6 md:px-6 md:pb-10 md:pt-6 print:max-w-none print:p-0">{children}</main>
     </div>
   );
