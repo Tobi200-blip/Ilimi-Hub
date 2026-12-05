@@ -3,9 +3,24 @@ import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { pool } from "@/lib/db";
 
-// Needs BETTER_AUTH_SECRET and BETTER_AUTH_URL in .env.local
+// Better Auth requires the exact browser origin to be trusted. Vercel assigns
+// each preview deployment its own hostname, exposed without a protocol in
+// VERCEL_URL / VERCEL_BRANCH_URL.
+const trustedOrigins = [
+  process.env.BETTER_AUTH_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  process.env.VERCEL_BRANCH_URL
+    ? `https://${process.env.VERCEL_BRANCH_URL}`
+    : undefined,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined,
+  ...(process.env.NODE_ENV !== "production" ? ["http://localhost:3000"] : []),
+].filter((origin): origin is string => Boolean(origin));
+
 export const auth = betterAuth({
   database: pool,
+  trustedOrigins,
   emailAndPassword: {
     enabled: true,
     // No public sign-up: accounts are created by the school (create-school script, later an invite flow).
