@@ -32,13 +32,15 @@ export async function saveAttendance(_: FormState, fd: FormData): Promise<FormSt
 
   try {
     const result = await withTenant(user.schoolId, async (c) => {
-      const cls = await c.query<{ name: string; teacher_id: string | null }>(
-        "select name, teacher_id from classes where id = $1",
-        [classId]
+      const cls = await c.query<{ name: string; teacher_id: string | null; assigned: boolean }>(
+        `select cl.name, cl.teacher_id,
+                (cl.teacher_id = $2 or exists (select 1 from class_subjects cs where cs.class_id = cl.id and cs.teacher_id = $2)) as assigned
+         from classes cl where cl.id = $1`,
+        [classId, user.userId]
       );
       const klass = cls.rows[0];
       if (!klass) return { error: "Class not found." };
-      if (!isAdmin && klass.teacher_id !== user.userId) return { error: "You can only take the register for your own class." };
+      if (!isAdmin && !klass.assigned) return { error: "You can only take the register for a class assigned to you." };
 
       const students = await c.query<{ id: string; full_name: string }>(
         "select id, full_name from students where class_id = $1 and status = 'active' order by full_name",
