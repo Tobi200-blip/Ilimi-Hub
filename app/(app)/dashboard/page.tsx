@@ -44,7 +44,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   (select count(*) from student_attendance a join students s on s.id = a.student_id
                     where s.class_id = c.id and a.date = $1)::int as marked
            from classes c
-           where ($2::uuid is null or c.teacher_id = $2)
+           where ($2::uuid is null or c.teacher_id = $2 or exists (select 1 from class_subjects cs where cs.class_id = c.id and cs.teacher_id = $2))
            order by c.name`,
           [today, isTeacher ? user.userId : null]
         )
