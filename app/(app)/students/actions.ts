@@ -18,14 +18,32 @@ type Fields = {
   class_id: string | null;
 };
 
-function readStudent(fd: FormData): { fields?: Fields; error?: string } {
+
+async function nextAdmissionNumber(c: PoolClient, schoolId: string): Promise<string> {
+  await c.query("insert into school_admission_settings (school_id) values ($1) on conflict (school_id) do nothing", [schoolId]);
+  const r = await c.query<{prefix:string; separator:string; include_year:boolean; padding:number; allocated_number:string}>(
+    `update school_admission_settings
+     set next_number = case when include_year and sequence_year <> extract(year from current_date)::integer then 2 else next_number + 1 end,
+         sequence_year = extract(year from current_date)::integer, updated_at = now()
+     where school_id = $1
+     returning prefix, separator, include_year, padding, (next_number - 1)::text as allocated_number`,
+    [schoolId]
+  );
+  const setting = r.rows[0];
+  if (!setting) throw new Error("Admission number settings are unavailable.");
+  const serial = setting.allocated_number.padStart(setting.padding, "0");
+  const yearPart = setting.include_year ? `${setting.separator}${new Date().getFullYear()}` : "";
+  return `${setting.prefix}${setting.separator}${yearPart}${setting.separator}${serial}`.replace(/--+/g, "-");
+}
+
+function readStudent(fd: FormData, allowGeneratedAdmission = false): { fields?: Fields; error?: string } {
   const admission_no = str(fd, "admission_no");
   const full_name = str(fd, "full_name");
   const gender = str(fd, "gender");
   const dob = str(fd, "date_of_birth");
   const class_id = str(fd, "class_id");
 
-  if (!admission_no || admission_no.length > 40) return { error: "Enter an admission number (up to 40 characters)." };
+  if ((!admission_no && !allowGeneratedAdmission) || admission_no.length > 40) return { error: "Enter an admission number (up to 40 characters)." };
   if (!full_name || full_name.length > 120) return { error: "Enter the student's full name." };
   if (gender && gender !== "male" && gender !== "female") return { error: "Choose male or female." };
   if (dob && !isPlausibleDob(dob)) {
@@ -60,15 +78,16 @@ const BAD_CLASS = "That class was not found.";
 
 export async function createStudent(_: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("proprietor", "admin");
-  const { fields, error } = readStudent(fd);
+  const { fields, error } = readStudent(fd, true);
   if (!fields) return { error };
 
   try {
     await withTenant(user.schoolId, async (c) => {
+      const admissionNo = fields.admission_no || await nextAdmissionNumber(c, user.schoolId);
       const r = await c.query(
         `insert into students (school_id, admission_no, full_name, gender, date_of_birth, class_id)
          values ($1, $2, $3, $4, $5, $6) returning id`,
-        [user.schoolId, fields.admission_no, fields.full_name, fields.gender, fields.date_of_birth, fields.class_id]
+        [user.schoolId, admissionNo, fields.full_name, fields.gender, fields.date_of_birth, fields.class_id]
       );
       await syncEnrollment(c, user.schoolId, r.rows[0].id, fields.class_id);
     });
