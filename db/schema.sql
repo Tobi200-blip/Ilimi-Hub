@@ -19,6 +19,17 @@ create table schools (
   created_at  timestamptz not null default now()
 );
 
+create table school_admission_settings (
+  school_id uuid primary key references schools(id) on delete cascade,
+  prefix text not null default 'ADM' check (length(prefix) between 1 and 12),
+  separator text not null default '-' check (separator in ('-', '/', '')),
+  include_year boolean not null default true,
+  padding integer not null default 4 check (padding between 2 and 8),
+  next_number bigint not null default 1 check (next_number > 0),
+  sequence_year integer not null default extract(year from current_date)::integer,
+  updated_at timestamptz not null default now()
+);
+
 create table users (
   id            uuid primary key default gen_random_uuid(),
   school_id     uuid not null references schools(id),
