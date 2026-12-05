@@ -189,7 +189,7 @@ export default async function ReportCardPage({
             <div className="rounded-lg bg-neutral-50 p-3">
               <dt className="text-xs text-neutral-500">Attendance</dt>
               <dd className="text-lg font-semibold">
-                {r.attendance ? `${r.attendance.present + r.attendance.late} days present` : "—"}
+                {r.attendance ? `${r.attendance.present + r.attendance.late}${r.attendance.opened > 0 ? ` of ${r.attendance.opened}` : ""} days present` : "—"}
               </dd>
               {r.attendance && (
                 <dd className="text-xs text-neutral-500">

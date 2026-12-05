@@ -1,3 +1,5 @@
+import { lagosToday } from "@/lib/dates";
+import { schoolDays } from "@/lib/calendar";
 import type { PoolClient } from "pg";
 
 export type Component = { id: string; name: string; max: number };
@@ -72,7 +74,7 @@ export type Report = {
   average: number | null; // average percentage across scored subjects
   position: number | null;
   classSize: number;
-  attendance: { present: number; absent: number; late: number } | null;
+  attendance: { present: number; absent: number; late: number; opened: number } | null;
   teacherRemark: string | null;
   principalRemark: string | null;
   isPublished: boolean;
@@ -141,16 +143,27 @@ export async function loadReport(c: PoolClient, studentId: string, termId: strin
     if (mine) position = 1 + t.rows.filter((r) => r.total > mine.total).length;
   }
 
+  // Attendance for the term so far. "Opened" is the number of school days (Mon to Fri, minus holidays and
+  // closures on the school calendar) on which this class's register was actually taken, so a day nobody
+  // took the register is never counted against the student.
   let attendance: Report["attendance"] = null;
   if (term.starts && term.ends) {
+    const upTo = term.ends < lagosToday() ? term.ends : lagosToday();
     const a = await c.query<{ present: number; absent: number; late: number }>(
       `select count(*) filter (where status = 'present')::int as present,
               count(*) filter (where status = 'absent')::int as absent,
               count(*) filter (where status = 'late')::int as late
        from student_attendance where student_id = $1 and date between $2 and $3`,
-      [studentId, term.starts, term.ends]
+      [studentId, term.starts, upTo]
     );
-    attendance = a.rows[0];
+    const reg = await c.query<{ d: string }>(
+      `select distinct to_char(a.date, 'YYYY-MM-DD') as d
+       from student_attendance a join students s on s.id = a.student_id and s.school_id = a.school_id
+       where s.class_id = $1 and a.date between $2 and $3`,
+      [student.class_id, term.starts, upTo]
+    );
+    const open = new Set(await schoolDays(c, term.starts, upTo));
+    attendance = { ...a.rows[0], opened: reg.rows.filter((x) => open.has(x.d)).length };
   }
 
   const rm = (
