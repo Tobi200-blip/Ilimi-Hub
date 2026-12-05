@@ -32,8 +32,8 @@ async function nextAdmissionNumber(c: PoolClient, schoolId: string): Promise<str
   const setting = r.rows[0];
   if (!setting) throw new Error("Admission number settings are unavailable.");
   const serial = setting.allocated_number.padStart(setting.padding, "0");
-  const yearPart = setting.include_year ? `${setting.separator}${new Date().getFullYear()}` : "";
-  return `${setting.prefix}${setting.separator}${yearPart}${setting.separator}${serial}`.replace(/--+/g, "-");
+  const parts = setting.include_year ? [setting.prefix, String(new Date().getFullYear()), serial] : [setting.prefix, serial];
+  return parts.join(setting.separator);
 }
 
 function readStudent(fd: FormData, allowGeneratedAdmission = false): { fields?: Fields; error?: string } {
