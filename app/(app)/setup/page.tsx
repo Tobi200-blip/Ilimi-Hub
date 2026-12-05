@@ -11,6 +11,7 @@ import {
   deleteClass,
   deleteSubject,
   setCurrentTerm,
+  saveAdmissionSettings,
 } from "./actions";
 
 type SessionRow = { id: string; name: string; is_current: boolean };
@@ -42,7 +43,11 @@ export default async function SetupPage() {
        from classes c order by c.name`
     );
     const subjects = await c.query<SubjectRow>("select id, name from subjects order by name");
-    return { sessions: sessions.rows, terms: terms.rows, classes: classes.rows, subjects: subjects.rows };
+    const admission = await c.query<{prefix:string; separator:string; include_year:boolean; padding:number}>(
+      "select prefix, separator, include_year, padding from school_admission_settings where school_id = $1",
+      [user.schoolId]
+    );
+    return { sessions: sessions.rows, terms: terms.rows, classes: classes.rows, subjects: subjects.rows, admission: admission.rows[0] ?? {prefix:"ADM", separator:"-", include_year:true, padding:4} };
   });
 
   const hasCurrentTerm = data.terms.some((t) => t.is_current);
@@ -71,6 +76,39 @@ export default async function SetupPage() {
         </span>
         <span aria-hidden="true">→</span>
       </Link>
+
+      {/* ADMISSION NUMBER FORMAT */}
+      <section className={`${card} space-y-4`}>
+        <div>
+          <h2 className="text-base font-semibold">Admission number format</h2>
+          <p className="text-sm text-neutral-500">Set the default format for new students. Existing admission numbers are never changed.</p>
+        </div>
+        <ActionForm action={saveAdmissionSettings} className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={label}>Prefix
+              <input name="prefix" required maxLength={12} defaultValue={data.admission.prefix} className={`${input} mt-1`} />
+            </label>
+            <label className={label}>Separator
+              <select name="separator" defaultValue={data.admission.separator} className={`${input} mt-1`}>
+                <option value="-">Hyphen (-)</option><option value="/">Slash (/)</option><option value="">None</option>
+              </select>
+            </label>
+            <label className={label}>Number length
+              <select name="padding" defaultValue={String(data.admission.padding)} className={`${input} mt-1`}>
+                {[3,4,5,6,7,8].map(n => <option key={n} value={n}>{n} digits</option>)}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="include_year" defaultChecked={data.admission.include_year} className="h-4 w-4" />
+              Include current year
+            </label>
+          </div>
+          <p className="rounded-lg bg-neutral-50 p-3 text-sm text-neutral-600">
+            Example: <strong>{data.admission.prefix}{data.admission.separator}{data.admission.include_year ? new Date().getFullYear() + data.admission.separator : ""}{"0".repeat(data.admission.padding)}</strong> (the final digits are generated automatically).
+          </p>
+          <button className={btnPrimary}>Save admission format</button>
+        </ActionForm>
+      </section>
 
       {/* SESSIONS AND TERMS */}
       <section className={`${card} space-y-4`}>
