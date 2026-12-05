@@ -3,6 +3,7 @@ import { requireUser, type Role } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import NavLinks, { type NavIcon } from "@/components/NavLinks";
 import AdminNavigation from "@/components/AdminNavigation";
+import TeacherNavigation from "@/components/TeacherNavigation";
 import Link from "next/link";
 import SignOutButton from "@/components/SignOutButton";
 
@@ -42,6 +43,31 @@ async function Shell({ children }: { children: React.ReactNode }) {
         [user.userId]
       )).rows[0].n)
     : 0;
+
+  if (user.role === "teacher") {
+    const todayLabel = new Intl.DateTimeFormat("en-GB", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos",
+    }).format(new Date());
+    return (
+      <div className="min-h-screen bg-[#f6f5f0] text-[#17243b] md:flex print:block">
+        <div className="print:hidden"><TeacherNavigation schoolName={user.schoolName} fullName={user.fullName} /></div>
+        <div className="min-w-0 flex-1">
+          <header className="print:hidden flex min-h-[76px] items-center justify-between gap-3 border-b border-[#e5e9f0] bg-[#f6f5f0] px-4 pl-[58px] md:px-[34px]">
+            <div className="min-w-0 md:hidden">
+              <Link href="/dashboard" className="text-[19px] font-bold tracking-[-.5px] text-[#14284b]">OMOWEX</Link>
+              <p className="truncate text-[10px] text-[#718096]">{user.schoolName}</p>
+            </div>
+            <p className="hidden text-[12px] text-[#718096] md:block">{todayLabel}</p>
+            <div className="flex items-center gap-3">
+              <span className="hidden text-[12px] font-semibold text-[#14284b] sm:inline">{user.fullName}</span>
+              <SignOutButton />
+            </div>
+          </header>
+          <main className="mx-auto w-full max-w-[1440px] space-y-5 px-4 pb-8 pt-6 md:px-[34px] md:pt-7 print:max-w-none print:p-0">{children}</main>
+        </div>
+      </div>
+    );
+  }
 
   if (user.role === "admin" || user.role === "proprietor") {
     const todayLabel = new Intl.DateTimeFormat("en-GB", {
