@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -20,91 +21,39 @@ const PATHS: Record<NavIcon, string> = {
 };
 
 function Icon({ name }: { name: NavIcon }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={PATHS[name]} />
-    </svg>
-  );
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>;
 }
 
-// One nav, two layouts: a bottom tab bar on phones and a vertical sidebar list from md up.
-// Links marked `more` move into a "More" sheet on phones so the bar never gets cramped.
 export default function NavLinks({ links }: { links: NavItem[] }) {
   const pathname = usePathname();
-  // The sheet is "open for" one path, so it closes by itself as soon as you navigate.
-  const [openAt, setOpenAt] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const overflow = links.filter((l) => l.more);
-  const sheetOpen = openAt === pathname && overflow.length > 0;
-  const tab = "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-2 text-[10px] font-medium md:flex-none md:flex-row md:gap-3 md:rounded-lg md:px-3 md:py-2 md:text-sm";
-  const tone = (active: boolean) => (active ? "text-brand-700 md:bg-brand-50" : "text-neutral-500 hover:text-neutral-800 md:hover:bg-neutral-100");
 
   return (
     <>
-      {sheetOpen && (
-        <div className="fixed inset-0 z-10 md:hidden" onClick={() => setOpenAt(null)} role="presentation">
-          <div
-            className="safe-bottom absolute inset-x-3 bottom-16 rounded-2xl border border-neutral-200 bg-white p-2 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {overflow.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-current={isActive(l.href) ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium ${isActive(l.href) ? "bg-brand-50 text-brand-700" : "text-neutral-700 hover:bg-neutral-100"}`}
-              >
-                <Icon name={l.icon} />
-                {l.label}
-              </Link>
-            ))}
-          </div>
+      {mobileOpen && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-[#0d1b34]/50 md:hidden" onClick={() => setMobileOpen(false)} />}
+      <button type="button" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}
+        className="fixed left-3 top-[17px] z-30 flex size-10 items-center justify-center rounded-lg border border-neutral-200 bg-white text-xl text-brand-700 shadow-sm md:hidden">☰</button>
+      <aside className={`safe-bottom fixed inset-y-0 left-0 z-50 flex w-[min(84vw,290px)] shrink-0 flex-col border-r border-neutral-200 bg-white px-4 pb-5 pt-5 shadow-2xl transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:w-60 md:translate-x-0 md:shadow-none md:transition-[width] ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "md:w-[76px] md:px-3" : ""}`}>
+        <div className="mb-5 flex h-12 shrink-0 items-center justify-between">
+          <span className={`font-bold tracking-tight text-brand-700 ${collapsed ? "md:hidden" : ""}`}>OMOWEX</span>
+          {collapsed && <span className="hidden font-bold text-brand-700 md:block">O</span>}
+          <button type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed(v => !v)} className="hidden size-8 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 md:flex">{collapsed ? "›" : "‹"}</button>
+          <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="rounded-md px-2 py-1 text-sm text-neutral-500 md:hidden">✕</button>
         </div>
-      )}
-      <nav
-        aria-label="Main"
-        className="safe-bottom fixed inset-x-0 bottom-0 z-20 flex border-t border-neutral-200 bg-white md:static md:flex-col md:gap-1 md:border-0 md:bg-transparent md:p-3"
-      >
-        {links.map((l) => {
-          const active = isActive(l.href);
-          return (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={active ? "page" : undefined}
-              className={`${tab} ${tone(active)} ${l.more ? "hidden md:flex" : ""}`}
-            >
-              <span className={`relative flex h-7 w-14 items-center justify-center rounded-full md:h-auto md:w-auto md:bg-transparent ${active ? "bg-brand-50" : ""}`}>
-                <Icon name={l.icon} />
-                {l.badge ? (
-                  <span className="absolute right-1 top-0 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
-                    {l.badge > 99 ? "99+" : l.badge}
-                  </span>
-                ) : null}
-              </span>
-              <span className="whitespace-nowrap">{l.label}</span>
+        <nav aria-label="Main navigation" className="min-h-0 flex-1 space-y-1 overflow-y-auto">
+          {links.map(link => (
+            <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} title={collapsed ? link.label : undefined}
+              onClick={() => setMobileOpen(false)}
+              className={`flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition ${isActive(link.href) ? "bg-brand-50 text-brand-700" : "text-neutral-600 hover:bg-neutral-100"}`}>
+              <span className="shrink-0"><Icon name={link.icon} /></span>
+              <span className={`min-w-0 flex-1 truncate ${collapsed ? "md:hidden" : ""}`}>{link.label}</span>
+              {link.badge ? <span className={`rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white ${collapsed ? "md:hidden" : ""}`}>{link.badge > 99 ? "99+" : link.badge}</span> : null}
             </Link>
-          );
-        })}
-        {overflow.length > 0 && (
-          <button
-            type="button"
-            aria-expanded={sheetOpen}
-            aria-label="More"
-            onClick={() => setOpenAt(sheetOpen ? null : pathname)}
-            className={`${tab} ${tone(overflow.some((l) => isActive(l.href)))} md:hidden`}
-          >
-            <span className={`flex h-7 w-14 items-center justify-center rounded-full ${overflow.some((l) => isActive(l.href)) ? "bg-brand-50" : ""}`}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <circle cx="5" cy="12" r="1.8" />
-                <circle cx="12" cy="12" r="1.8" />
-                <circle cx="19" cy="12" r="1.8" />
-              </svg>
-            </span>
-            <span>More</span>
-          </button>
-        )}
-      </nav>
+          ))}
+        </nav>
+      </aside>
     </>
   );
 }
