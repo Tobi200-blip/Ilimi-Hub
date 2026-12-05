@@ -37,7 +37,7 @@ export default async function AttendancePage({
       await c.query<Opt>(
         isAdmin
           ? "select id, name from classes order by name"
-          : "select id, name from classes where teacher_id = $1 order by name",
+          : "select cl.id, cl.name from classes cl where cl.teacher_id = $1 or exists (select 1 from class_subjects cs where cs.class_id = cl.id and cs.teacher_id = $1) order by cl.name",
         isAdmin ? [] : [user.userId]
       )
     ).rows;
@@ -117,7 +117,7 @@ export default async function AttendancePage({
               page.
             </>
           ) : (
-            "You aren't the form teacher of any class yet. Ask your admin to assign you under Setup, then Teachers."
+            "You haven't been assigned to any classes yet. Ask your admin to assign you under Setup, then Teachers."
           )}
         </div>
       </>
