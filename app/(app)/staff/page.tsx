@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/session";
 import { withTenant } from "@/lib/db";
 import ActionForm from "@/components/ActionForm";
-import { badge, btnPrimary, btnSmall, btnDanger, card } from "@/lib/ui";
+import { badge, btnPrimary, btnSmall, btnDanger, card, input } from "@/lib/ui";
 import Link from "next/link";
 import { giveLogin, resetPassword, setActive } from "./actions";
 
@@ -64,7 +64,6 @@ export default async function StaffPage() {
 
               {manageable && (
                 <div className="space-y-2 border-t border-neutral-100 pt-3">
-                  {/* One form for both cases, so the temporary password stays on screen after the list refreshes. */}
                   <ActionForm
                     key="login"
                     action={s.has_login ? resetPassword : giveLogin}
