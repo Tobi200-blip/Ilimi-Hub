@@ -154,5 +154,6 @@ export async function setActive(_: FormState, fd: FormData): Promise<FormState> 
     return { error: dbError(e) };
   }
   revalidatePath("/staff");
-  return {};
+  revalidatePath("/students", "layout");
+  return { message: active ? "Account reactivated." : "Account deactivated. They were signed out." };
 }

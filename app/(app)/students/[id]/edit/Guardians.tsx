@@ -1,6 +1,6 @@
 import ActionForm from "@/components/ActionForm";
 import { badge, btnDanger, btnPrimary, btnSmall, card, input, label } from "@/lib/ui";
-import { giveLogin, resetPassword } from "@/app/(app)/staff/actions";
+import { giveLogin, resetPassword, setActive } from "@/app/(app)/staff/actions";
 import { addGuardian, removeGuardian } from "../../guardian-actions";
 
 export type Guardian = {
@@ -9,6 +9,7 @@ export type Guardian = {
   phone: string | null;
   email: string | null;
   has_login: boolean;
+  is_active: boolean;
   relationship: string | null;
   is_primary: boolean;
 };
@@ -39,6 +40,7 @@ export default function Guardians({ studentId, guardians }: { studentId: string;
                   {g.relationship && <span className={badge}>{g.relationship}</span>}
                   {g.is_primary && <span className={badge}>Primary contact</span>}
                   {!g.has_login && <span className={badge}>No login</span>}
+                  {g.has_login && !g.is_active && <span className={`${badge} bg-red-50 text-red-700`}>Deactivated</span>}
                 </div>
               </div>
 
@@ -61,6 +63,17 @@ export default function Guardians({ studentId, guardians }: { studentId: string;
                   </>
                 )}
               </ActionForm>
+
+              {g.has_login && (
+                <ActionForm
+                  action={setActive}
+                  confirm={g.is_active ? `Deactivate ${g.full_name}? They are signed out and can't sign in until you reactivate them. This applies to all their children.` : undefined}
+                >
+                  <input type="hidden" name="user_id" value={g.id} />
+                  <input type="hidden" name="active" value={g.is_active ? "false" : "true"} />
+                  <button className={g.is_active ? btnDanger : btnSmall}>{g.is_active ? "Deactivate login" : "Reactivate login"}</button>
+                </ActionForm>
+              )}
 
               <ActionForm action={removeGuardian} confirm={`Remove ${g.full_name} from this student?`}>
                 <input type="hidden" name="student_id" value={studentId} />

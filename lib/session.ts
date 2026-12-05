@@ -52,6 +52,26 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 });
 
 /**
+ * A parent can use the app while at least one linked child is still enrolled, or still owes fees
+ * (so a family can settle a balance after the child has left).
+ */
+const parentHasAccess = cache(async (schoolId: string, parentId: string) =>
+  withTenant(schoolId, async (c) => {
+    const r = await c.query<{ ok: boolean }>(
+      `select exists (
+         select 1 from student_guardians g
+         join students s on s.id = g.student_id and s.school_id = g.school_id
+         where g.parent_id = $1
+           and (s.status = 'active'
+                or exists (select 1 from fee_balances b where b.student_id = s.id and b.school_id = s.school_id and b.balance > 0))
+       ) as ok`,
+      [parentId]
+    );
+    return r.rows[0].ok;
+  })
+);
+
+/**
  * For pages and server actions: redirects to /login if not signed in, to /change-password while a temporary
  * password is still in use, and to /dashboard if the role isn't allowed.
  */
@@ -59,6 +79,7 @@ export async function requireUser(...roles: Role[]): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.mustChangePassword) redirect("/change-password");
+  if (user.role === "parent" && !(await parentHasAccess(user.schoolId, user.userId))) redirect("/no-students");
   if (roles.length && !roles.includes(user.role)) redirect("/dashboard");
   return user;
 }
